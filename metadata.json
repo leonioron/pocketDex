@@ -1,0 +1,6 @@
+{
+  "name": "DexPocket",
+  "description": "Pokédex mobile-first offline-first para Web e Android (APK via Capacitor) com sprites de todas as gerações, golpes, evoluções e construtor de time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
