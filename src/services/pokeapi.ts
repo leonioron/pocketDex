@@ -1,3 +1,4 @@
+import { getGameVersionMeta, SEED_ENCOUNTERS_BY_ID } from '../data/mainlineGames';
 import {
   SEED_MOVES,
   SEED_MOVES_BY_NAME,
@@ -12,11 +13,16 @@ import type {
   MoveEntry,
   MoveLearnMethod,
   PokemonDetail,
+  PokemonEncounterLocation,
   PokemonMoveRef,
   PokemonSummary,
   PokemonTypeName,
 } from '../types/pokemon';
-import { formatDisplayName } from '../utils/formatters';
+import {
+  formatAreaName,
+  formatDisplayName,
+  formatEncounterMethodPt,
+} from '../utils/formatters';
 import {
   getCachedDexIndex,
   getCachedMove,
@@ -113,7 +119,6 @@ export async function loadDexIndex(
       onProgress(baseList);
     }
 
-    // Fetch all 18 type rosters in parallel to populate real card colors & types offline
     const typeSlotsById = new Map<number, { slot: number; type: PokemonTypeName }[]>();
     await Promise.all(
       POKEMON_TYPES.map(async (t) => {
@@ -158,9 +163,6 @@ export async function loadDexIndex(
   }
 }
 
-/**
- * Fetches Pokémon IDs belonging to a specific type so filtering by type works across all 1025 Pokémon.
- */
 const typeIdsCache = new Map<PokemonTypeName, Set<number>>();
 
 export async function fetchPokemonIdsByType(type: PokemonTypeName): Promise<Set<number>> {
@@ -215,7 +217,6 @@ function extractGenerationSprites(rawSprites: any, id: number): GenerationSprite
   const v = rawSprites?.versions;
   const other = rawSprites?.other;
 
-  // Lead with crisp Pixel Art sprites!
   pushIf(
     'pixel-classic',
     'Pixel Art',
@@ -405,6 +406,72 @@ function extractGenerationSprites(rawSprites: any, id: number): GenerationSprite
   return result;
 }
 
+function parseEncounters(rawEncounters: any[], id: number): PokemonEncounterLocation[] {
+  const dedup = new Map<string, PokemonEncounterLocation>();
+
+  if (Array.isArray(rawEncounters)) {
+    for (const loc of rawEncounters) {
+      const areaSlug: string = loc?.location_area?.name ?? '';
+      if (!areaSlug) continue;
+      const areaName = formatAreaName(areaSlug);
+
+      for (const vd of loc?.version_details ?? []) {
+        const versionSlug: string = vd?.version?.name ?? '';
+        if (!versionSlug) continue;
+        const meta = getGameVersionMeta(versionSlug);
+
+        const detailsList = Array.isArray(vd?.encounter_details) ? vd.encounter_details : [];
+        let minLevel = 100;
+        let maxLevel = 0;
+        const methods = new Set<string>();
+
+        for (const ed of detailsList) {
+          if (typeof ed.min_level === 'number') minLevel = Math.min(minLevel, ed.min_level);
+          if (typeof ed.max_level === 'number') maxLevel = Math.max(maxLevel, ed.max_level);
+          if (ed.method?.name) methods.add(formatEncounterMethodPt(ed.method.name));
+        }
+
+        if (minLevel === 100) minLevel = 1;
+        if (maxLevel === 0) maxLevel = minLevel;
+
+        const key = `${versionSlug}::${areaName}`;
+        const chance = Number(vd?.max_chance ?? 0);
+        const methodLabel =
+          methods.size > 0 ? Array.from(methods).slice(0, 2).join(' / ') : 'Mapa / Encontro';
+
+        const existing = dedup.get(key);
+        if (!existing || chance > existing.chance) {
+          dedup.set(key, {
+            id: `${id}-${key}`,
+            versionSlug,
+            versionLabel: meta.label,
+            versionColor: meta.color,
+            areaName,
+            methodLabel,
+            minLevel,
+            maxLevel,
+            chance: Math.min(100, chance),
+          });
+        }
+      }
+    }
+  }
+
+  // Merge offline curated encounters if API returned none or few for iconic starters/legendaries
+  const seedLocations = SEED_ENCOUNTERS_BY_ID[id] ?? [];
+  if (dedup.size === 0 && seedLocations.length > 0) {
+    for (const sl of seedLocations) {
+      dedup.set(`${sl.versionSlug}::${sl.areaName}`, sl);
+    }
+  }
+
+  return Array.from(dedup.values()).sort((a, b) => {
+    const orderA = getGameVersionMeta(a.versionSlug).order;
+    const orderB = getGameVersionMeta(b.versionSlug).order;
+    return orderA - orderB || a.areaName.localeCompare(b.areaName);
+  });
+}
+
 function buildEvolutionTriggerLabel(details: any[]): string | null {
   if (!Array.isArray(details) || details.length === 0) return null;
   const d = details[0];
@@ -460,24 +527,34 @@ export async function fetchPokemonDetailHybrid(id: number): Promise<{
   fromOfflineFallback: boolean;
 }> {
   const cached = await getCachedPokemon(id);
-  if (cached && cached.isEnriched && cached.generationSprites.some((s) => s.id === 'pixel-classic')) {
+  if (
+    cached &&
+    cached.isEnriched &&
+    cached.generationSprites.some((s) => s.id === 'pixel-classic') &&
+    Array.isArray(cached.encounters)
+  ) {
     return { detail: cached, fromOfflineFallback: false };
   }
 
   const seed = SEED_DETAIL_MAP.get(id) ?? null;
 
   try {
-    const [pokeRes, speciesRes] = await Promise.all([
+    const [pokeRes, speciesRes, encRes] = await Promise.all([
       fetch(`${API_BASE}/pokemon/${id}`),
       fetch(`${API_BASE}/pokemon-species/${id}`),
+      fetch(`${API_BASE}/pokemon/${id}/encounters`),
     ]);
 
     if (!pokeRes.ok) {
-      return { detail: cached ?? seed, fromOfflineFallback: true };
+      return {
+        detail: cached ? { ...cached, encounters: cached.encounters ?? SEED_ENCOUNTERS_BY_ID[id] ?? [] } : seed,
+        fromOfflineFallback: true,
+      };
     }
 
     const poke = await pokeRes.json();
     const species = speciesRes.ok ? await speciesRes.json() : null;
+    const rawEncounters = encRes.ok ? await encRes.json() : [];
 
     let evolutionChain: EvolutionStage | null = seed?.evolutionChain ?? null;
     if (species?.evolution_chain?.url) {
@@ -552,6 +629,8 @@ export async function fetchPokemonDetailHybrid(id: number): Promise<{
       ? String(flavorEntry.flavor_text).replace(/[\f\n\r]+/g, ' ').replace(/\s+/g, ' ').trim()
       : seed?.flavorText ?? 'Dados registrados na National Pokédex.';
 
+    const encounters = parseEncounters(rawEncounters, poke.id);
+
     const detail: PokemonDetail = {
       id: poke.id,
       name: poke.name,
@@ -570,13 +649,19 @@ export async function fetchPokemonDetailHybrid(id: number): Promise<{
       generationSprites: extractGenerationSprites(poke.sprites, poke.id),
       moves,
       evolutionChain,
+      encounters,
       isEnriched: true,
     };
 
     await putCachedPokemon(detail);
     return { detail, fromOfflineFallback: false };
   } catch {
-    return { detail: cached ?? seed, fromOfflineFallback: true };
+    return {
+      detail: cached
+        ? { ...cached, encounters: cached.encounters ?? SEED_ENCOUNTERS_BY_ID[id] ?? [] }
+        : seed,
+      fromOfflineFallback: true,
+    };
   }
 }
 

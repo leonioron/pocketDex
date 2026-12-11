@@ -7,7 +7,7 @@ import {
   Heart,
   Image as ImageIcon,
   Loader2,
-  Plus,
+  MapPin,
   Sparkles,
   Swords,
   X,
@@ -27,6 +27,7 @@ import type {
   MoveLearnMethod,
   PokemonDetail,
 } from '../types/pokemon';
+import { useInfiniteList } from '../hooks/useInfiniteList';
 import {
   formatDamageClassPt,
   formatDexId,
@@ -35,26 +36,24 @@ import {
   formatLearnMethodPt,
   formatWeightKg,
 } from '../utils/formatters';
-import { PaginationBar } from './PaginationBar';
+import { InfiniteScrollFooter } from './InfiniteScrollFooter';
 import { SpriteImage } from './SpriteImage';
 
-type DetailTab = 'stats' | 'sprites' | 'evolution' | 'moves';
+type DetailTab = 'stats' | 'sprites' | 'locations' | 'evolution' | 'moves';
 
 interface PokemonDetailModalProps {
   pokemonId: number | null;
   isFavorite: boolean;
   isCaptured: boolean;
-  isInTeam: boolean;
-  teamFull: boolean;
   onClose: () => void;
   onSelectPokemon: (id: number) => void;
   onSelectMove: (moveName: string) => void;
   onToggleFavorite: (id: number) => void;
   onToggleCaptured: (id: number) => void;
-  onToggleTeam: (id: number) => void;
 }
 
-const MOVES_PER_PAGE = 5;
+const MOVES_BATCH_SIZE = 5;
+const LOCATIONS_BATCH_SIZE = 5;
 
 const STAT_BAR_COLORS: Record<string, string> = {
   hp: '#D53B47',
@@ -133,14 +132,11 @@ export function PokemonDetailModal({
   pokemonId,
   isFavorite,
   isCaptured,
-  isInTeam,
-  teamFull,
   onClose,
   onSelectPokemon,
   onSelectMove,
   onToggleFavorite,
   onToggleCaptured,
-  onToggleTeam,
 }: PokemonDetailModalProps) {
   const [detail, setDetail] = useState<PokemonDetail | null>(null);
   const [loading, setLoading] = useState(false);
@@ -149,9 +145,9 @@ export function PokemonDetailModal({
   const [selectedSpriteId, setSelectedSpriteId] = useState<string>('pixel-classic');
   const [shinyMode, setShinyMode] = useState(false);
   const [moveFilter, setMoveFilter] = useState<'all' | MoveLearnMethod>('all');
-  const [movePage, setMovePage] = useState(1);
+  const [versionFilter, setVersionFilter] = useState<string>('all');
 
-  const movesListTopRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!pokemonId) return;
@@ -159,8 +155,8 @@ export function PokemonDetailModal({
     setLoading(true);
     setOfflineNotice(false);
     setActiveTab('stats');
-    setMovePage(1);
     setMoveFilter('all');
+    setVersionFilter('all');
 
     fetchPokemonDetailHybrid(pokemonId).then(({ detail: fetched, fromOfflineFallback }) => {
       if (cancelled) return;
@@ -197,11 +193,43 @@ export function PokemonDetailModal({
     return detail.moves.filter((m) => m.learnMethod === moveFilter);
   }, [detail, moveFilter]);
 
-  const totalMovePages = Math.max(1, Math.ceil(filteredMoves.length / MOVES_PER_PAGE));
-  const paginatedMoves = useMemo(() => {
-    const start = (movePage - 1) * MOVES_PER_PAGE;
-    return filteredMoves.slice(start, start + MOVES_PER_PAGE);
-  }, [filteredMoves, movePage]);
+  const movesInfinite = useInfiniteList(filteredMoves, {
+    initialCount: MOVES_BATCH_SIZE,
+    step: MOVES_BATCH_SIZE,
+    resetKey: `${pokemonId ?? 0}|${detail?.id ?? 0}|${moveFilter}|${activeTab === 'moves' ? 'm' : ''}`,
+    scrollRootRef: scrollContainerRef,
+  });
+
+  const availableVersions = useMemo(() => {
+    if (!detail || !detail.encounters.length) return [];
+    const map = new Map<string, { slug: string; label: string; count: number }>();
+    for (const enc of detail.encounters) {
+      const existing = map.get(enc.versionSlug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(enc.versionSlug, {
+          slug: enc.versionSlug,
+          label: enc.versionLabel,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [detail]);
+
+  const filteredEncounters = useMemo(() => {
+    if (!detail) return [];
+    if (versionFilter === 'all') return detail.encounters;
+    return detail.encounters.filter((e) => e.versionSlug === versionFilter);
+  }, [detail, versionFilter]);
+
+  const locationsInfinite = useInfiniteList(filteredEncounters, {
+    initialCount: LOCATIONS_BATCH_SIZE,
+    step: LOCATIONS_BATCH_SIZE,
+    resetKey: `${pokemonId ?? 0}|${detail?.id ?? 0}|${versionFilter}|${activeTab === 'locations' ? 'l' : ''}`,
+    scrollRootRef: scrollContainerRef,
+  });
 
   const defenseProfile = useMemo(() => {
     if (!detail) return null;
@@ -217,11 +245,6 @@ export function PokemonDetailModal({
 
   const heroColor = getPokemonCardColor(pokemonId, detail?.types ?? []);
 
-  const handleMovePageChange = (nextPage: number) => {
-    setMovePage(nextPage);
-    movesListTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm pt-safe-top px-0 sm:px-4 pb-0 sm:pb-4"
@@ -235,7 +258,7 @@ export function PokemonDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Scrollable Full Detail Sheet (Screenshot-faithful Rounded Colored Hero + Dark Stats Body) */}
-        <div className="flex-1 overflow-y-auto min-w-0">
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto min-w-0">
           {/* Colored Curved Hero Header Banner (matching Charizard/Lapras reference screens!) */}
           <div
             style={{ backgroundColor: heroColor }}
@@ -285,19 +308,6 @@ export function PokemonDetailModal({
                   }`}
                 >
                   <Check className="h-4 w-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onToggleTeam(pokemonId)}
-                  disabled={!isInTeam && teamFull}
-                  aria-label={isInTeam ? 'Remover do time' : 'Adicionar ao time'}
-                  title={isInTeam ? 'No time' : teamFull ? 'Time cheio' : 'Adicionar ao time'}
-                  className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-colors cursor-pointer disabled:opacity-40 ${
-                    isInTeam ? 'bg-black/35 text-[#7DD3FC]' : 'bg-black/20 text-white/85'
-                  }`}
-                >
-                  <Plus className={`h-4 w-4 transition-transform ${isInTeam ? 'rotate-45' : ''}`} />
                 </button>
 
                 <button
@@ -418,14 +428,15 @@ export function PokemonDetailModal({
                   </div>
                 </div>
 
-                {/* 4 Section Tabs (Status default, Sprites, Evolução, Golpes) */}
-                <div className="grid grid-cols-4 gap-1.5 p-1 rounded-2xl surface-inset min-w-0">
+                {/* 5 Section Tabs (Status, Sprites, Mapa, Evolução, Golpes) */}
+                <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl surface-inset min-w-0">
                   {(
                     [
-                      { id: 'stats', label: 'Status', icon: BarChart3 },
-                      { id: 'sprites', label: 'Sprites', icon: ImageIcon },
-                      { id: 'evolution', label: 'Evolução', icon: ArrowRight },
-                      { id: 'moves', label: 'Golpes', icon: Swords },
+                      { id: 'stats', label: 'Status', shortLabel: 'Status', icon: BarChart3 },
+                      { id: 'sprites', label: 'Sprites', shortLabel: 'Sprites', icon: ImageIcon },
+                      { id: 'locations', label: 'Mapa', shortLabel: 'Mapa', icon: MapPin },
+                      { id: 'evolution', label: 'Evolução', shortLabel: 'Evol.', icon: ArrowRight },
+                      { id: 'moves', label: 'Golpes', shortLabel: 'Golpes', icon: Swords },
                     ] as const
                   ).map((t) => {
                     const Icon = t.icon;
@@ -435,14 +446,15 @@ export function PokemonDetailModal({
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl text-[10px] sm:text-xs font-pixel font-bold transition-colors cursor-pointer whitespace-nowrap px-1 ${
+                        className={`min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl text-[9px] sm:text-xs font-pixel font-bold transition-colors cursor-pointer whitespace-nowrap px-0.5 sm:px-1 min-w-0 ${
                           active
                             ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0" />
-                        <span className="truncate">{t.label}</span>
+                        <span className="sm:hidden truncate">{t.shortLabel}</span>
+                        <span className="hidden sm:inline truncate">{t.label}</span>
                       </button>
                     );
                   })}
@@ -625,6 +637,103 @@ export function PokemonDetailModal({
                   </div>
                 )}
 
+                {/* TAB: MAP LOCATIONS PER GAME (INFINITE SCROLL) */}
+                {activeTab === 'locations' && (
+                  <div className="space-y-3 min-w-0">
+                    {detail.encounters.length === 0 ? (
+                      <div className="surface-inset rounded-2xl p-6 text-center space-y-2">
+                        <MapPin className="h-6 w-6 mx-auto text-[var(--text-muted)]" />
+                        <p className="text-xs font-pixel font-bold text-[var(--text-primary)]">
+                          Sem captura selvagem registrada no mapa
+                        </p>
+                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                          Este Pokémon costuma ser obtido por evolução, escolha inicial, troca ou evento especial nos jogos principais.
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+                          <div className="text-xs text-[var(--text-secondary)] min-w-0">
+                            <span>Onde localizar no mapa por jogo</span>
+                          </div>
+
+                          <select
+                            aria-label="Filtrar localização por jogo"
+                            value={versionFilter}
+                            onChange={(e) => setVersionFilter(e.target.value)}
+                            className="min-h-[44px] w-full sm:w-auto sm:max-w-[240px] px-3 rounded-xl surface-inset text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)] min-w-0"
+                          >
+                            <option value="all">
+                              Todos os jogos ({detail.encounters.length})
+                            </option>
+                            {availableVersions.map((v) => (
+                              <option key={v.slug} value={v.slug}>
+                                {v.label} ({v.count})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="space-y-2.5 min-w-0">
+                          {locationsInfinite.visibleItems.map((enc) => (
+                            <div
+                              key={enc.id}
+                              className="surface-inset rounded-2xl p-3.5 space-y-2 min-w-0"
+                            >
+                              <div className="flex items-start justify-between gap-2 min-w-0">
+                                <span
+                                  style={{ backgroundColor: enc.versionColor }}
+                                  className="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-pixel font-bold text-white shadow-[0_2px_0_rgba(0,0,0,0.3)] border border-white/20 shrink-0"
+                                >
+                                  {enc.versionLabel}
+                                </span>
+
+                                <div className="flex items-center gap-2 text-xs font-mono-num text-[var(--text-secondary)] shrink-0">
+                                  {enc.minLevel > 0 && (
+                                    <span>
+                                      {enc.minLevel === enc.maxLevel
+                                        ? `Nv. ${enc.minLevel}`
+                                        : `Nv. ${enc.minLevel}–${enc.maxLevel}`}
+                                    </span>
+                                  )}
+                                  {enc.chance > 0 && (
+                                    <span className="font-bold text-[var(--text-primary)]">
+                                      {enc.chance}%
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="flex items-start gap-2 min-w-0">
+                                <MapPin className="h-4 w-4 text-[var(--accent)] shrink-0 mt-0.5" />
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-sm font-semibold text-[var(--text-primary)] leading-snug break-words">
+                                    {enc.areaName}
+                                  </p>
+                                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                                    {enc.methodLabel}
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <InfiniteScrollFooter
+                          visibleCount={locationsInfinite.visibleCount}
+                          totalCount={locationsInfinite.totalCount}
+                          hasMore={locationsInfinite.hasMore}
+                          isLoadingMore={locationsInfinite.isLoadingMore}
+                          remainingCount={locationsInfinite.remainingCount}
+                          stepSize={LOCATIONS_BATCH_SIZE}
+                          onLoadMore={locationsInfinite.loadMore}
+                          sentinelRef={locationsInfinite.sentinelRef}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {/* TAB: EVOLUTION CHAIN */}
                 {activeTab === 'evolution' && (
                   <div className="space-y-3 min-w-0">
@@ -645,9 +754,9 @@ export function PokemonDetailModal({
                   </div>
                 )}
 
-                {/* TAB: MOVES (PAGINATED 5 PER PAGE + SCROLL TO TOP) */}
+                {/* TAB: MOVES (INFINITE SCROLL) */}
                 {activeTab === 'moves' && (
-                  <div ref={movesListTopRef} className="space-y-3 min-w-0">
+                  <div className="space-y-3 min-w-0">
                     <div className="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-1 min-w-0">
                       {(
                         [
@@ -661,10 +770,7 @@ export function PokemonDetailModal({
                         <button
                           key={opt.id}
                           type="button"
-                          onClick={() => {
-                            setMoveFilter(opt.id);
-                            setMovePage(1);
-                          }}
+                          onClick={() => setMoveFilter(opt.id)}
                           className={`min-h-[44px] px-3.5 rounded-xl text-[11px] font-pixel font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                             moveFilter === opt.id
                               ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
@@ -676,13 +782,13 @@ export function PokemonDetailModal({
                       ))}
                     </div>
 
-                    {paginatedMoves.length === 0 ? (
+                    {movesInfinite.visibleItems.length === 0 ? (
                       <div className="surface-inset rounded-2xl p-6 text-center text-xs text-[var(--text-secondary)]">
                         Nenhum golpe encontrado neste filtro.
                       </div>
                     ) : (
                       <div className="divide-y divide-[var(--border-subtle)] surface-inset rounded-2xl overflow-hidden min-w-0">
-                        {paginatedMoves.map((mv) => (
+                        {movesInfinite.visibleItems.map((mv) => (
                           <button
                             key={`${mv.name}-${mv.learnMethod}`}
                             type="button"
@@ -732,12 +838,15 @@ export function PokemonDetailModal({
                       </div>
                     )}
 
-                    <PaginationBar
-                      currentPage={movePage}
-                      totalPages={totalMovePages}
-                      totalItems={filteredMoves.length}
-                      pageSize={MOVES_PER_PAGE}
-                      onPageChange={handleMovePageChange}
+                    <InfiniteScrollFooter
+                      visibleCount={movesInfinite.visibleCount}
+                      totalCount={movesInfinite.totalCount}
+                      hasMore={movesInfinite.hasMore}
+                      isLoadingMore={movesInfinite.isLoadingMore}
+                      remainingCount={movesInfinite.remainingCount}
+                      stepSize={MOVES_BATCH_SIZE}
+                      onLoadMore={movesInfinite.loadMore}
+                      sentinelRef={movesInfinite.sentinelRef}
                     />
                   </div>
                 )}

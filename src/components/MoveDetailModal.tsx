@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import { getPokemonCardColor, TYPE_META_MAP } from '../data/typesChart';
+import { useInfiniteList } from '../hooks/useInfiniteList';
 import {
   fetchMoveDetailHybrid,
   getOfficialArtworkUrl,
@@ -12,7 +13,7 @@ import {
   formatDexId,
   formatDisplayName,
 } from '../utils/formatters';
-import { PaginationBar } from './PaginationBar';
+import { InfiniteScrollFooter } from './InfiniteScrollFooter';
 import { SpriteImage } from './SpriteImage';
 
 interface MoveDetailModalProps {
@@ -22,7 +23,7 @@ interface MoveDetailModalProps {
   onSelectPokemon: (id: number) => void;
 }
 
-const LEARNERS_PER_PAGE = 5;
+const LEARNERS_BATCH_SIZE = 5;
 
 export function MoveDetailModal({
   moveName,
@@ -32,14 +33,12 @@ export function MoveDetailModal({
 }: MoveDetailModalProps) {
   const [move, setMove] = useState<MoveEntry | null>(null);
   const [loading, setLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const learnersTopRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!moveName) return;
     let cancelled = false;
     setLoading(true);
-    setPage(1);
 
     fetchMoveDetailHybrid(moveName).then((data) => {
       if (cancelled) return;
@@ -53,18 +52,23 @@ export function MoveDetailModal({
   }, [moveName]);
 
   const learnerIds = move?.learnedByIds ?? [];
-  const totalPages = Math.max(1, Math.ceil(learnerIds.length / LEARNERS_PER_PAGE));
-  const paginatedLearners = useMemo(() => {
-    const start = (page - 1) * LEARNERS_PER_PAGE;
-    return learnerIds.slice(start, start + LEARNERS_PER_PAGE);
-  }, [learnerIds, page]);
+  const {
+    visibleItems: visibleLearners,
+    visibleCount,
+    totalCount,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    sentinelRef,
+    remainingCount,
+  } = useInfiniteList(learnerIds, {
+    initialCount: LEARNERS_BATCH_SIZE,
+    step: LEARNERS_BATCH_SIZE,
+    resetKey: moveName ?? '',
+    scrollRootRef: scrollContainerRef,
+  });
 
   if (!moveName) return null;
-
-  const handlePageChange = (next: number) => {
-    setPage(next);
-    learnersTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   return (
     <div
@@ -111,7 +115,7 @@ export function MoveDetailModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 min-w-0">
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-5 min-w-0">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 gap-2 text-[var(--text-secondary)]">
               <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" />
@@ -148,17 +152,14 @@ export function MoveDetailModal({
               </div>
 
               {learnerIds.length > 0 && (
-                <div ref={learnersTopRef} className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)] min-w-0">
+                <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)] min-w-0">
                   <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
                     Pokémon que aprendem ({learnerIds.length})
                   </h3>
 
                   <div className="divide-y divide-[var(--border-subtle)] surface-inset rounded-2xl overflow-hidden min-w-0">
-                    {paginatedLearners.map((pid) => {
+                    {visibleLearners.map((pid) => {
                       const info = dexMap.get(pid);
-                      const sprite =
-                        info?.spriteUrl ??
-                        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pid}.png`;
                       return (
                         <button
                           key={pid}
@@ -194,12 +195,15 @@ export function MoveDetailModal({
                     })}
                   </div>
 
-                  <PaginationBar
-                    currentPage={page}
-                    totalPages={totalPages}
-                    totalItems={learnerIds.length}
-                    pageSize={LEARNERS_PER_PAGE}
-                    onPageChange={handlePageChange}
+                  <InfiniteScrollFooter
+                    visibleCount={visibleCount}
+                    totalCount={totalCount}
+                    hasMore={hasMore}
+                    isLoadingMore={isLoadingMore}
+                    remainingCount={remainingCount}
+                    stepSize={LEARNERS_BATCH_SIZE}
+                    onLoadMore={loadMore}
+                    sentinelRef={sentinelRef}
                   />
                 </div>
               )}

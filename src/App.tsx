@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BookOpen, Settings, Shield, Swords } from 'lucide-react';
+import { BookOpen, Gamepad2, Settings, Swords } from 'lucide-react';
+import { GameDetailModal } from './components/GameDetailModal';
+import { GamesView } from './components/GamesView';
 import { JsonTextModal } from './components/JsonTextModal';
 import { MoveDetailModal } from './components/MoveDetailModal';
 import { MovesView } from './components/MovesView';
 import { PokedexView } from './components/PokedexView';
 import { PokemonDetailModal } from './components/PokemonDetailModal';
 import { SettingsView } from './components/SettingsView';
-import { TeamView } from './components/TeamView';
 import { SEED_MOVES, SEED_POKEMON_SUMMARIES } from './data/seedCatalog';
 import { getInitialMovesCatalog, loadDexIndex } from './services/pokeapi';
 import {
@@ -24,9 +25,9 @@ import type {
   AppTab,
   AppTheme,
   CacheStats,
+  MainlineGame,
   MoveEntry,
   PokemonSummary,
-  TeamMember,
   ToastMessage,
   UserAppState,
 } from './types/pokemon';
@@ -58,6 +59,7 @@ export default function App() {
 
   const [selectedPokemonId, setSelectedPokemonId] = useState<number | null>(null);
   const [selectedMoveName, setSelectedMoveName] = useState<string | null>(null);
+  const [selectedGame, setSelectedGame] = useState<MainlineGame | null>(null);
   const [jsonModalOpen, setJsonModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -129,8 +131,6 @@ export default function App() {
     return map;
   }, [dexList]);
 
-  const teamIds = useMemo(() => appState.team.map((m) => m.pokemonId), [appState.team]);
-
   const handleToggleFavorite = useCallback(
     (id: number) => {
       setAppState((prev) => {
@@ -164,58 +164,6 @@ export default function App() {
       });
     },
     [dexMap, notify]
-  );
-
-  const handleToggleTeam = useCallback(
-    (id: number) => {
-      setAppState((prev) => {
-        const existing = prev.team.find((m) => m.pokemonId === id);
-        const info = dexMap.get(id);
-        const label = info ? formatDisplayName(info.name) : `#${id}`;
-
-        if (existing) {
-          notify(`${label} removido do time.`, 'info');
-          return { ...prev, team: prev.team.filter((m) => m.pokemonId !== id) };
-        }
-        if (prev.team.length >= 6) {
-          notify('Seu time já possui 6 Pokémon.', 'warning');
-          return prev;
-        }
-        const newMember: TeamMember = {
-          slotId: `slot-${Date.now()}-${id}`,
-          pokemonId: id,
-          nickname: '',
-          level: 50,
-          selectedMoves: [],
-          notes: '',
-          addedAt: getLocalDateISO(),
-        };
-        notify(`${label} adicionado ao time.`, 'success');
-        return { ...prev, team: [...prev.team, newMember] };
-      });
-    },
-    [dexMap, notify]
-  );
-
-  const handleUpdateTeamMember = useCallback(
-    (slotId: string, patch: Partial<TeamMember>) => {
-      setAppState((prev) => ({
-        ...prev,
-        team: prev.team.map((m) => (m.slotId === slotId ? { ...m, ...patch } : m)),
-      }));
-    },
-    []
-  );
-
-  const handleRemoveTeamMember = useCallback(
-    (slotId: string) => {
-      setAppState((prev) => ({
-        ...prev,
-        team: prev.team.filter((m) => m.slotId !== slotId),
-      }));
-      notify('Membro removido do time.', 'info');
-    },
-    [notify]
   );
 
   const handleExportJson = useCallback(async () => {
@@ -296,7 +244,7 @@ export default function App() {
 
   const navItems: { id: AppTab; label: string; icon: typeof BookOpen }[] = [
     { id: 'pokedex', label: 'Pokédex', icon: BookOpen },
-    { id: 'team', label: 'Meu Time', icon: Shield },
+    { id: 'games', label: 'Jogos', icon: Gamepad2 },
     { id: 'moves', label: 'Golpes', icon: Swords },
     { id: 'settings', label: 'Ajustes', icon: Settings },
   ];
@@ -386,19 +334,7 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'team' && (
-          <TeamView
-            team={appState.team}
-            favorites={appState.favorites}
-            captured={appState.captured}
-            dexMap={dexMap}
-            onUpdateMember={handleUpdateTeamMember}
-            onRemoveMember={handleRemoveTeamMember}
-            onSelectPokemon={setSelectedPokemonId}
-            onSelectMove={setSelectedMoveName}
-            onToggleTeam={handleToggleTeam}
-          />
-        )}
+        {activeTab === 'games' && <GamesView onSelectGame={setSelectedGame} />}
 
         {activeTab === 'moves' && (
           <MovesView
@@ -469,14 +405,21 @@ export default function App() {
         pokemonId={selectedPokemonId}
         isFavorite={selectedPokemonId ? appState.favorites.includes(selectedPokemonId) : false}
         isCaptured={selectedPokemonId ? Boolean(appState.captured[selectedPokemonId]) : false}
-        isInTeam={selectedPokemonId ? teamIds.includes(selectedPokemonId) : false}
-        teamFull={appState.team.length >= 6}
         onClose={() => setSelectedPokemonId(null)}
         onSelectPokemon={(id) => setSelectedPokemonId(id)}
         onSelectMove={(name) => setSelectedMoveName(name)}
         onToggleFavorite={handleToggleFavorite}
         onToggleCaptured={handleToggleCaptured}
-        onToggleTeam={handleToggleTeam}
+      />
+
+      <GameDetailModal
+        game={selectedGame}
+        dexMap={dexMap}
+        onClose={() => setSelectedGame(null)}
+        onSelectPokemon={(id) => {
+          setSelectedPokemonId(id);
+          setTimeout(() => refreshCacheStats(), 800);
+        }}
       />
 
       <MoveDetailModal

@@ -1,6 +1,6 @@
 export type AppTheme = 'dark' | 'light' | 'pokedex';
 
-export type AppTab = 'pokedex' | 'team' | 'moves' | 'settings';
+export type AppTab = 'pokedex' | 'games' | 'moves' | 'settings';
 
 export type PokemonTypeName =
   | 'normal'
@@ -75,6 +75,18 @@ export interface EvolutionStage {
   evolvesTo: EvolutionStage[];
 }
 
+export interface PokemonEncounterLocation {
+  id: string;
+  versionSlug: string;
+  versionLabel: string;
+  versionColor: string;
+  areaName: string;
+  methodLabel: string;
+  minLevel: number;
+  maxLevel: number;
+  chance: number;
+}
+
 export interface PokemonDetail extends PokemonSummary {
   heightDm: number; // decimeters
   weightHg: number; // hectograms
@@ -85,6 +97,7 @@ export interface PokemonDetail extends PokemonSummary {
   generationSprites: GenerationSpriteEntry[];
   moves: PokemonMoveRef[];
   evolutionChain: EvolutionStage | null;
+  encounters: PokemonEncounterLocation[];
   isEnriched?: boolean;
   cachedAt?: string;
 }
@@ -104,14 +117,28 @@ export interface MoveEntry {
   isOfflineSeed?: boolean;
 }
 
-export interface TeamMember {
-  slotId: string;
-  pokemonId: number;
-  nickname: string;
-  level: number;
-  selectedMoves: string[];
-  notes: string;
-  addedAt: string; // local YYYY-MM-DD
+export type GamePlatform =
+  | 'Game Boy'
+  | 'Game Boy Color'
+  | 'Game Boy Advance'
+  | 'Nintendo DS'
+  | 'Nintendo 3DS'
+  | 'Nintendo Switch';
+
+export interface MainlineGame {
+  id: string;
+  title: string;
+  generation: number;
+  generationRoman: string;
+  region: string;
+  releaseYear: number;
+  platform: GamePlatform;
+  dexRange: string;
+  accentColor: string;
+  summary: string;
+  highlights: string[];
+  starterIds: number[];
+  legendaryIds: number[];
 }
 
 export interface UserAppState {
@@ -119,7 +146,6 @@ export interface UserAppState {
   theme: AppTheme;
   favorites: number[];
   captured: Record<number, string>; // pokemonId -> local YYYY-MM-DD
-  team: TeamMember[];
   updatedAt: string;
 }
 

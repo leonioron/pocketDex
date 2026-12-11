@@ -250,7 +250,7 @@ export function SettingsView({
           {pendingReplaceState && (
             <div className="rounded-xl p-3 bg-rose-500/15 border border-rose-500/40 flex items-center justify-between gap-3 min-w-0">
               <p className="text-xs text-[var(--text-primary)] min-w-0">
-                Substituir time, favoritos e capturados atuais pelo backup?
+                Substituir favoritos e capturados atuais pelo backup?
               </p>
               <div className="flex items-center gap-1 shrink-0">
                 <button
@@ -347,7 +347,7 @@ export function SettingsView({
         </div>
 
         <p className="text-[11px] text-[var(--text-muted)]">
-          Limpar o cache remove apenas dados baixados da PokéAPI; seu time, favoritos e capturados permanecem intactos.
+          Limpar o cache remove apenas dados baixados da PokéAPI; seus favoritos e capturados permanecem intactos.
         </p>
       </div>
     </section>

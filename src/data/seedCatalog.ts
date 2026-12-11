@@ -5,6 +5,7 @@ import type {
   PokemonDetail,
   PokemonSummary,
 } from '../types/pokemon';
+import { SEED_ENCOUNTERS_BY_ID } from './mainlineGames';
 
 const PIXEL_SPRITE = (id: number) =>
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
@@ -391,7 +392,7 @@ const GRENINJA_CHAIN: EvolutionStage = {
   ],
 };
 
-export const SEED_POKEMON_DETAILS: PokemonDetail[] = [
+const RAW_SEED_POKEMON_DETAILS: Omit<PokemonDetail, 'encounters'>[] = [
   {
     id: 1,
     name: 'bulbasaur',
@@ -1096,6 +1097,11 @@ export const SEED_POKEMON_DETAILS: PokemonDetail[] = [
     evolutionChain: EEVEE_CHAIN,
   },
 ];
+
+export const SEED_POKEMON_DETAILS: PokemonDetail[] = RAW_SEED_POKEMON_DETAILS.map((p) => ({
+  ...p,
+  encounters: SEED_ENCOUNTERS_BY_ID[p.id] ?? [],
+}));
 
 export const SEED_POKEMON_SUMMARIES: PokemonSummary[] = SEED_POKEMON_DETAILS.map((p) => ({
   id: p.id,

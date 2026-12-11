@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Filter,
   Grid2x2,
@@ -13,6 +13,7 @@ import {
   getPokemonCardColor,
   POKEMON_TYPES,
 } from '../data/typesChart';
+import { useInfiniteList } from '../hooks/useInfiniteList';
 import {
   fetchPokemonIdsByType,
   getOfficialArtworkUrl,
@@ -20,10 +21,10 @@ import {
 } from '../services/pokeapi';
 import type { PokemonSummary, PokemonTypeName } from '../types/pokemon';
 import { formatDexId, formatDisplayName } from '../utils/formatters';
-import { PaginationBar } from './PaginationBar';
+import { InfiniteScrollFooter } from './InfiniteScrollFooter';
 import { SpriteImage } from './SpriteImage';
 
-const PAGE_SIZE = 50;
+const POKEDEX_BATCH_SIZE = 50;
 
 interface PokedexViewProps {
   dexList: PokemonSummary[];
@@ -48,9 +49,6 @@ export function PokedexView({
   const [pixelMode, setPixelMode] = useState(true);
   const [typeAllowedIds, setTypeAllowedIds] = useState<Set<number> | null>(null);
   const [loadingType, setLoadingType] = useState(false);
-  const [page, setPage] = useState(1);
-
-  const listTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!typeFilter) {
@@ -97,33 +95,30 @@ export function PokedexView({
     });
   }, [dexList, query, genFilter, statusFilter, favoriteSet, captured, typeFilter, typeAllowedIds]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [query, genFilter, typeFilter, statusFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-
-  const paginatedList = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filteredList.slice(start, start + PAGE_SIZE);
-  }, [filteredList, safePage]);
+  const {
+    visibleItems,
+    visibleCount,
+    totalCount,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    sentinelRef,
+    remainingCount,
+  } = useInfiniteList(filteredList, {
+    initialCount: POKEDEX_BATCH_SIZE,
+    step: POKEDEX_BATCH_SIZE,
+    resetKey: `${query}|${genFilter}|${typeFilter}|${statusFilter}|${loadingIndex ? 1 : 0}|${loadingType ? 1 : 0}`,
+  });
 
   const hasActiveFilters = Boolean(
     query || genFilter > 0 || typeFilter || statusFilter !== 'all'
   );
-
-  const handlePageChange = (nextPage: number) => {
-    setPage(nextPage);
-    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   const handleResetFilters = () => {
     setQuery('');
     setGenFilter(0);
     setTypeFilter('');
     setStatusFilter('all');
-    setPage(1);
   };
 
   return (
@@ -277,8 +272,8 @@ export function PokedexView({
         )}
       </div>
 
-      {/* Anchor for scroll-to-top on pagination */}
-      <div ref={listTopRef} className="scroll-mt-28 space-y-4 min-w-0">
+      {/* Pokédex Grid with On-Demand Infinite Scroll (50 per batch) */}
+      <div className="space-y-4 min-w-0">
         {loadingIndex || loadingType ? (
           <div className="surface-card rounded-2xl p-10 flex flex-col items-center justify-center gap-2 text-[var(--text-secondary)]">
             <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" />
@@ -286,7 +281,7 @@ export function PokedexView({
               {loadingType ? 'Filtrando tipos...' : 'Carregando Pokédex...'}
             </span>
           </div>
-        ) : paginatedList.length === 0 ? (
+        ) : visibleItems.length === 0 ? (
           <div className="surface-card rounded-2xl p-10 text-center space-y-3">
             <img
               src="/icons/pokeball-fallback.svg"
@@ -301,9 +296,9 @@ export function PokedexView({
             </p>
           </div>
         ) : (
-          /* Minimalist Colorful Pixel Grid: 50 per page, ONLY Sprite + Number */
+          /* Minimalist Colorful Pixel Grid: ONLY Sprite + Number */
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3 min-w-0">
-            {paginatedList.map((poke) => {
+            {visibleItems.map((poke) => {
               const cardBg = getPokemonCardColor(poke.id, poke.types);
               const primarySrc = pixelMode
                 ? getPixelSpriteUrl(poke.id)
@@ -342,13 +337,18 @@ export function PokedexView({
           </div>
         )}
 
-        <PaginationBar
-          currentPage={safePage}
-          totalPages={totalPages}
-          totalItems={filteredList.length}
-          pageSize={PAGE_SIZE}
-          onPageChange={handlePageChange}
-        />
+        {!loadingIndex && !loadingType && (
+          <InfiniteScrollFooter
+            visibleCount={visibleCount}
+            totalCount={totalCount}
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+            remainingCount={remainingCount}
+            stepSize={POKEDEX_BATCH_SIZE}
+            onLoadMore={loadMore}
+            sentinelRef={sentinelRef}
+          />
+        )}
       </div>
     </section>
   );

@@ -14,6 +14,22 @@ export function formatDisplayName(slug: string): string {
     .join(' ');
 }
 
+export function formatAreaName(rawSlug: string): string {
+  const cleaned = rawSlug
+    .replace(/-area$/i, '')
+    .replace(/-/g, ' ')
+    .replace(/\b(\d+f|b\d+f)\b/gi, (m) => m.toUpperCase());
+
+  return cleaned
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => {
+      if (/^(B?\d+F|SS|MT)$/i.test(word)) return word.toUpperCase();
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(' ');
+}
+
 export function formatHeightMeters(dm: number): string {
   return `${(dm / 10).toFixed(1)} m`;
 }
@@ -62,13 +78,37 @@ export function formatDamageClassPt(cls: 'physical' | 'special' | 'status'): str
   }
 }
 
-export function clampLevel(value: number): number {
-  if (!Number.isFinite(value)) return 50;
-  return Math.max(1, Math.min(100, Math.round(value)));
-}
-
-export function sanitizeNickname(raw: string): string {
-  return raw.replace(/\s+/g, ' ').trim().slice(0, 24);
+export function formatEncounterMethodPt(slug: string): string {
+  const map: Record<string, string> = {
+    walk: 'Grama alta / Caminhar',
+    surf: 'Surfando na água',
+    'old-rod': 'Pesca (Vara Velha)',
+    'good-rod': 'Pesca (Vara Boa)',
+    'super-rod': 'Pesca (Super Vara)',
+    'rock-smash': 'Quebrar Pedra',
+    headbutt: 'Cabeçada em Árvore',
+    'dark-grass': 'Grama Escura',
+    'grass-spots': 'Grama Tremendo',
+    'cave-spots': 'Poeira em Caverna',
+    'bridge-spots': 'Sombra na Ponte',
+    'surf-spots': 'Água Agitada',
+    'super-rod-spots': 'Pesca em Água Agitada',
+    gift: 'Presente / NPC',
+    'gift-egg': 'Ovo de Presente',
+    'only-one': 'Encontro Único / Estático',
+    pokeflute: 'Poké Flute',
+    'seaweed': 'Algas (Mergulho)',
+    'yellow-flowers': 'Flores Amarelas',
+    'purple-flowers': 'Flores Roxas',
+    'red-flowers': 'Flores Vermelhas',
+    'rough-terrain': 'Terreno Rochoso',
+    'sos-encounter': 'Chamado SOS',
+    'bubbling-spots': 'Água Borbulhando',
+    'berry-piles': 'Monte de Berries',
+    'npc-trade': 'Troca com NPC',
+    'overworld': 'Mapa Aberto / Visível',
+  };
+  return map[slug] ?? formatDisplayName(slug);
 }
 
 export function validateBackupJson(rawText: string): {
@@ -112,23 +152,6 @@ export function validateBackupJson(rawText: string): {
       }
     }
 
-    const team = Array.isArray(candidate.team)
-      ? candidate.team
-          .slice(0, 6)
-          .filter((m) => m && typeof m === 'object' && Number.isInteger(Number(m.pokemonId)))
-          .map((m, idx) => ({
-            slotId: typeof m.slotId === 'string' && m.slotId ? m.slotId : `slot-${Date.now()}-${idx}`,
-            pokemonId: Number(m.pokemonId),
-            nickname: sanitizeNickname(typeof m.nickname === 'string' ? m.nickname : ''),
-            level: clampLevel(Number(m.level ?? 50)),
-            selectedMoves: Array.isArray(m.selectedMoves)
-              ? m.selectedMoves.filter((mv): mv is string => typeof mv === 'string').slice(0, 4)
-              : [],
-            notes: typeof m.notes === 'string' ? m.notes.slice(0, 120) : '',
-            addedAt: typeof m.addedAt === 'string' && m.addedAt ? m.addedAt : getLocalDateISO(),
-          }))
-      : [];
-
     return {
       valid: true,
       state: {
@@ -136,7 +159,6 @@ export function validateBackupJson(rawText: string): {
         theme,
         favorites,
         captured,
-        team,
         updatedAt: getLocalDateISO(),
       },
     };
@@ -158,20 +180,18 @@ export function buildCollectionCsv(
   };
 
   const rows: string[] = [
-    ['Numero', 'Nome', 'Tipos', 'Favorito', 'Capturado', 'DataCaptura', 'NoTime', 'NivelTime', 'Apelido', 'Golpes'].join(','),
+    ['Numero', 'Nome', 'Tipos', 'Favorito', 'Capturado', 'DataCaptura'].join(','),
   ];
 
   const allIds = new Set<number>([
     ...state.favorites,
     ...Object.keys(state.captured).map(Number),
-    ...state.team.map((t) => t.pokemonId),
   ]);
 
   const sortedIds = Array.from(allIds).sort((a, b) => a - b);
 
   for (const id of sortedIds) {
     const info = dexMap.get(id);
-    const teamEntry = state.team.find((t) => t.pokemonId === id);
     const capturedDate = state.captured[id] ?? '';
     rows.push(
       [
@@ -181,10 +201,6 @@ export function buildCollectionCsv(
         state.favorites.includes(id) ? 'Sim' : 'Nao',
         capturedDate ? 'Sim' : 'Nao',
         capturedDate,
-        teamEntry ? 'Sim' : 'Nao',
-        teamEntry ? teamEntry.level : '',
-        teamEntry ? teamEntry.nickname : '',
-        teamEntry ? teamEntry.selectedMoves.map(formatDisplayName).join(' | ') : '',
       ]
         .map(escape)
         .join(',')

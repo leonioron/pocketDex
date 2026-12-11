@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CloudDownload, Loader2, RotateCcw, Search } from 'lucide-react';
 import { POKEMON_TYPES, TYPE_META_MAP } from '../data/typesChart';
+import { useInfiniteList } from '../hooks/useInfiniteList';
 import { fetchMoveDetailHybrid } from '../services/pokeapi';
 import type { MoveDamageClass, MoveEntry, PokemonTypeName } from '../types/pokemon';
 import { formatDamageClassPt, formatDisplayName } from '../utils/formatters';
-import { PaginationBar } from './PaginationBar';
+import { InfiniteScrollFooter } from './InfiniteScrollFooter';
 
-const MOVES_PAGE_SIZE = 5;
+const MOVES_BATCH_SIZE = 5;
 
 interface MovesViewProps {
   movesCatalog: MoveEntry[];
@@ -24,10 +25,7 @@ export function MovesView({
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<PokemonTypeName | ''>('');
   const [classFilter, setClassFilter] = useState<'all' | MoveDamageClass>('all');
-  const [page, setPage] = useState(1);
   const [fetchingRemote, setFetchingRemote] = useState(false);
-
-  const listTopRef = useRef<HTMLDivElement>(null);
 
   const filteredMoves = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/\s+/g, '-');
@@ -44,22 +42,20 @@ export function MovesView({
     });
   }, [movesCatalog, query, typeFilter, classFilter]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [query, typeFilter, classFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredMoves.length / MOVES_PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-
-  const paginatedMoves = useMemo(() => {
-    const start = (safePage - 1) * MOVES_PAGE_SIZE;
-    return filteredMoves.slice(start, start + MOVES_PAGE_SIZE);
-  }, [filteredMoves, safePage]);
-
-  const handlePageChange = (nextPage: number) => {
-    setPage(nextPage);
-    listTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const {
+    visibleItems,
+    visibleCount,
+    totalCount,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    sentinelRef,
+    remainingCount,
+  } = useInfiniteList(filteredMoves, {
+    initialCount: MOVES_BATCH_SIZE,
+    step: MOVES_BATCH_SIZE,
+    resetKey: `${query}|${typeFilter}|${classFilter}`,
+  });
 
   const handleFetchOnlineMove = async () => {
     const slug = query.trim().toLowerCase().replace(/\s+/g, '-');
@@ -81,7 +77,7 @@ export function MovesView({
   return (
     <section className="pt-8 space-y-5 min-w-0">
       <div className="min-w-0">
-        <h1 className="text-2xl font-display font-bold tracking-tight text-[var(--text-primary)]">
+        <h1 className="text-xl sm:text-2xl font-pixel font-bold tracking-tight text-[var(--text-primary)]">
           Enciclopédia de Golpes
         </h1>
         <p className="text-xs text-[var(--text-secondary)] mt-1 font-mono-num">
@@ -162,9 +158,9 @@ export function MovesView({
         </div>
       </div>
 
-      {/* Moves List (5 per page + scroll-to-top) */}
-      <div ref={listTopRef} className="scroll-mt-28 space-y-3 min-w-0">
-        {paginatedMoves.length === 0 ? (
+      {/* Moves List with On-Demand Infinite Scroll */}
+      <div className="space-y-3 min-w-0">
+        {visibleItems.length === 0 ? (
           <div className="surface-card rounded-2xl p-8 text-center space-y-3">
             <p className="text-sm font-semibold text-[var(--text-primary)]">
               Nenhum golpe local corresponde à busca
@@ -187,7 +183,7 @@ export function MovesView({
           </div>
         ) : (
           <div className="space-y-2.5 min-w-0">
-            {paginatedMoves.map((mv) => (
+            {visibleItems.map((mv) => (
               <button
                 key={mv.name}
                 type="button"
@@ -227,12 +223,15 @@ export function MovesView({
           </div>
         )}
 
-        <PaginationBar
-          currentPage={safePage}
-          totalPages={totalPages}
-          totalItems={filteredMoves.length}
-          pageSize={MOVES_PAGE_SIZE}
-          onPageChange={handlePageChange}
+        <InfiniteScrollFooter
+          visibleCount={visibleCount}
+          totalCount={totalCount}
+          hasMore={hasMore}
+          isLoadingMore={isLoadingMore}
+          remainingCount={remainingCount}
+          stepSize={MOVES_BATCH_SIZE}
+          onLoadMore={loadMore}
+          sentinelRef={sentinelRef}
         />
       </div>
     </section>

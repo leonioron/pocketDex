@@ -24,34 +24,40 @@ export function createDefaultState(): UserAppState {
   return {
     version: APP_VERSION,
     theme: 'dark',
-    favorites: [25, 6, 448],
+    favorites: [25, 6, 131],
     captured: {
       1: getLocalDateISO(),
       4: getLocalDateISO(),
       7: getLocalDateISO(),
       25: getLocalDateISO(),
     },
-    team: [
-      {
-        slotId: 'seed-slot-1',
-        pokemonId: 25,
-        nickname: 'Spark',
-        level: 50,
-        selectedMoves: ['thunderbolt', 'quick-attack', 'iron-tail', 'thunder-wave'],
-        notes: 'Velocidade elétrica',
-        addedAt: getLocalDateISO(),
-      },
-      {
-        slotId: 'seed-slot-2',
-        pokemonId: 6,
-        nickname: '',
-        level: 55,
-        selectedMoves: ['flamethrower', 'air-slash', 'dragon-claw', 'roost'],
-        notes: 'Atacante especial',
-        addedAt: getLocalDateISO(),
-      },
-    ],
     updatedAt: getLocalDateISO(),
+  };
+}
+
+function normalizeLoadedState(raw: Partial<UserAppState>): UserAppState {
+  const theme =
+    raw.theme === 'dark' || raw.theme === 'light' || raw.theme === 'pokedex'
+      ? raw.theme
+      : 'dark';
+  const favorites = Array.isArray(raw.favorites)
+    ? raw.favorites.map(Number).filter((n) => Number.isInteger(n) && n >= 1)
+    : [];
+  const captured: Record<number, string> = {};
+  if (raw.captured && typeof raw.captured === 'object') {
+    for (const [k, v] of Object.entries(raw.captured)) {
+      const id = Number(k);
+      if (Number.isInteger(id) && id >= 1 && typeof v === 'string') {
+        captured[id] = v;
+      }
+    }
+  }
+  return {
+    version: APP_VERSION,
+    theme,
+    favorites,
+    captured,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : getLocalDateISO(),
   };
 }
 
@@ -95,9 +101,9 @@ function readLocalStorageState(): UserAppState | null {
   try {
     const raw = localStorage.getItem(LS_STATE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as UserAppState;
-    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.team)) {
-      return parsed;
+    const parsed = JSON.parse(raw) as Partial<UserAppState>;
+    if (parsed && typeof parsed === 'object') {
+      return normalizeLoadedState(parsed);
     }
   } catch {
     // Ignore storage read errors in restricted WebViews
@@ -117,15 +123,16 @@ export async function loadUserState(): Promise<UserAppState> {
   const db = await openDatabase();
   if (db) {
     try {
-      const idbState = await new Promise<UserAppState | null>((resolve) => {
+      const idbState = await new Promise<Partial<UserAppState> | null>((resolve) => {
         const tx = db.transaction(STORE_STATE, 'readonly');
         const req = tx.objectStore(STORE_STATE).get('main');
-        req.onsuccess = () => resolve((req.result as UserAppState | undefined) ?? null);
+        req.onsuccess = () => resolve((req.result as Partial<UserAppState> | undefined) ?? null);
         req.onerror = () => resolve(null);
       });
       if (idbState) {
-        writeLocalStorageState(idbState);
-        return idbState;
+        const normalized = normalizeLoadedState(idbState);
+        writeLocalStorageState(normalized);
+        return normalized;
       }
     } catch {
       // Fallback to localStorage
@@ -335,22 +342,11 @@ export function mergeUserStates(current: UserAppState, incoming: UserAppState): 
     ...current.captured,
   };
 
-  const existingTeamIds = new Set(current.team.map((m) => m.pokemonId));
-  const mergedTeam = [...current.team];
-  for (const member of incoming.team) {
-    if (mergedTeam.length >= 6) break;
-    if (!existingTeamIds.has(member.pokemonId)) {
-      mergedTeam.push(member);
-      existingTeamIds.add(member.pokemonId);
-    }
-  }
-
   return {
     version: APP_VERSION,
     theme: current.theme,
     favorites,
     captured,
-    team: mergedTeam,
     updatedAt: getLocalDateISO(),
   };
 }

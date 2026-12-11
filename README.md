@@ -9,11 +9,12 @@ Aplicativo Pokédex **mobile-first** e **offline-first** desenvolvido com **Reac
   - Ao estar online, indexa todos os **1.025 Pokémon** e salva automaticamente no **IndexedDB** fichas detalhadas, golpes, cadeias evolutivas e sprites históricos.
 - **Galeria de Sprites por Geração de Jogos**:
   - Visualização dedicada de sprites da **Gen I (Red/Blue, Yellow)** até **Gen VIII/Showdown 3D e Artwork Oficial**, com alternância **Normal / Shiny** e renderização nítida (`image-rendering: pixelated`) para pixel art clássica.
-- **Evoluções & Golpes**:
+- **Evoluções, Localização no Mapa & Golpes**:
   - Cadeia evolutiva interativa (incluindo ramificações como Eevee) com gatilhos (nível, pedra, amizade, troca).
+  - Aba **Mapa** dentro da ficha de cada Pokémon mostrando onde localizá-lo por jogo, área do mapa, método de encontro, faixa de nível e taxa de aparição.
   - Lista de golpes por Pokémon (filtrável por Nível, TM/HM, Ovo e Tutor) + aba **Golpes** dedicada com busca local e sob demanda.
-- **Construtor de Time (Meu Time)**:
-  - Até 6 Pokémon ativos com apelido, stepper de nível (`1–100`), até 4 golpes equipados e análise automática de fraquezas e resistências do time.
+- **Jogos Principais da Série**:
+  - Catálogo completo das gerações principais (de Red & Blue até Scarlet & Violet), com filtros por geração e plataforma, resumo, destaques mecânicos e atalhos para iniciais e lendários de capa.
 - **3 Temas Visuais**:
   - **Escuro** (`#090D14`, padrão de alto contraste), **Claro** e **Vermelho Pokédex Clássico**.
 - **Portabilidade Offline (JSON & CSV)**:
