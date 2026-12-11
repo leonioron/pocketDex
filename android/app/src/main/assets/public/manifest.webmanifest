@@ -1,10 +1,10 @@
 {
   "name": "DexPocket — Pokédex",
   "short_name": "DexPocket",
-  "description": "Pokédex mobile-first offline-first com sprites por geração, golpes, evoluções e time.",
+  "description": "Pokédex mobile-first offline-first com sprites por geração, jogos principais, mapas de captura, golpes e evoluções.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090D14",
+  "background_color": "#EFE7A3",
   "theme_color": "#090D14",
   "icons": [
     {

@@ -2,91 +2,212 @@
 
 @layer base {
   :root,
+  [data-theme="light"] {
+    --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
+    --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    /* 1. 3DS Cream Pastel Canvas & Dotted Texture */
+    --bg-canvas: #efe7a3;
+    --canvas-dot: rgba(148, 138, 76, 0.24);
+
+    /* Pearlescent Cards & Surfaces */
+    --bg-surface: #faf8f0;
+    --card-bg: linear-gradient(180deg, #ffffff 0%, #faf8f0 58%, #eae6d7 100%);
+    --card-border: #b9b28e;
+    --card-bevel: #aba37d;
+    --card-highlight: rgba(255, 255, 255, 0.94);
+    --card-shadow: rgba(74, 70, 52, 0.1);
+
+    /* Inset / Recessed Banners */
+    --bg-surface-alt: #ddd592;
+    --inset-bg: linear-gradient(180deg, #ddd592 0%, #e2da9b 100%);
+    --inset-border: #c3ba7b;
+    --inset-shadow: rgba(108, 102, 76, 0.16);
+
+    /* Translucent Header & Bottom Nav */
+    --bg-header: rgba(244, 238, 188, 0.96);
+    --bg-bottom-nav: rgba(244, 238, 188, 0.96);
+    --nav-border: #b3ab82;
+    --header-text: #4a4634;
+    --header-muted: #6c664c;
+
+    /* Dividers & Borders */
+    --border-subtle: #b9b28e;
+    --border-strong: #9d9672;
+    --divider-dotted: #bdb377;
+
+    /* Typography Colors */
+    --text-primary: #4a4634;
+    --text-secondary: #6c664c;
+    --text-muted: #7a7357;
+
+    /* Primary Glossy Orange Accent */
+    --accent: #ee7800;
+    --accent-hover: #d66400;
+    --accent-soft: #fff5e6;
+    --accent-contrast: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #ff9933 0%, #ee7800 58%, #d66400 100%);
+    --btn-primary-border: #d66400;
+    --btn-primary-top: #ffc988;
+    --btn-primary-base: #a64b00;
+    --btn-primary-text: #ffffff;
+
+    /* Secondary Cushion Pearlescent Button */
+    --btn-secondary-bg: linear-gradient(180deg, #ffffff 0%, #f5f3ea 58%, #ddd9c8 100%);
+    --btn-secondary-border: #b7b090;
+    --btn-secondary-base: #8f886c;
+    --btn-secondary-text: #4a4634;
+
+    /* Active Chip / Selector */
+    --chip-active-bg: linear-gradient(180deg, #fff5e6 0%, #ffe1b8 100%);
+    --chip-active-border: #d96500;
+    --chip-active-text: #9a3412;
+
+    /* Category Icon Tones */
+    --cat-blue: #1d78b8;
+    --cat-mint: #16805a;
+    --cat-coral: #c93b62;
+    --cat-orange: #d96500;
+    --cat-purple: #7c44b8;
+
+    --secondary-accent: #1d78b8;
+    --secondary-soft: rgba(29, 120, 184, 0.14);
+    --gold: #d96500;
+    --success: #16805a;
+    --danger: #c93b62;
+    --stat-track: #e6dfb1;
+  }
+
   [data-theme="dark"] {
     --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-    --bg-canvas: #090d14;
-    --bg-surface: #121824;
-    --bg-surface-alt: #1b2436;
-    --bg-header: #d53b47;
-    --header-text: #ffffff;
-    --header-muted: rgba(255, 255, 255, 0.8);
-    --bg-bottom-nav: #0f1520;
-    --border-subtle: rgba(148, 163, 184, 0.22);
-    --border-strong: rgba(241, 245, 249, 0.36);
+    --bg-canvas: #141923;
+    --canvas-dot: rgba(148, 163, 184, 0.12);
+
+    --bg-surface: #1e2636;
+    --card-bg: linear-gradient(180deg, #242e42 0%, #1d2536 58%, #161d2b 100%);
+    --card-border: #334155;
+    --card-bevel: #0b0f18;
+    --card-highlight: rgba(255, 255, 255, 0.08);
+    --card-shadow: rgba(0, 0, 0, 0.35);
+
+    --bg-surface-alt: #131926;
+    --inset-bg: linear-gradient(180deg, #131926 0%, #171e2d 100%);
+    --inset-border: #2c384e;
+    --inset-shadow: rgba(0, 0, 0, 0.3);
+
+    --bg-header: rgba(24, 31, 45, 0.96);
+    --bg-bottom-nav: rgba(24, 31, 45, 0.96);
+    --nav-border: #334155;
+    --header-text: #f8fafc;
+    --header-muted: #94a3b8;
+
+    --border-subtle: #334155;
+    --border-strong: #475569;
+    --divider-dotted: #475569;
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
 
-    --accent: #d53b47;
-    --accent-hover: #b82d38;
-    --accent-soft: rgba(213, 59, 71, 0.18);
+    --accent: #ff8c1a;
+    --accent-hover: #ee7800;
+    --accent-soft: rgba(255, 140, 26, 0.18);
     --accent-contrast: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #ff9933 0%, #ee7800 58%, #d66400 100%);
+    --btn-primary-border: #d66400;
+    --btn-primary-top: #ffc988;
+    --btn-primary-base: #8a3d00;
+    --btn-primary-text: #ffffff;
+
+    --btn-secondary-bg: linear-gradient(180deg, #2a364c 0%, #222c3f 58%, #1a2232 100%);
+    --btn-secondary-border: #3c4b66;
+    --btn-secondary-base: #101622;
+    --btn-secondary-text: #f1f5f9;
+
+    --chip-active-bg: linear-gradient(180deg, #432610 0%, #331b0b 100%);
+    --chip-active-border: #ff8c1a;
+    --chip-active-text: #ffd6a6;
+
+    --cat-blue: #38bdf8;
+    --cat-mint: #34d399;
+    --cat-coral: #fb7185;
+    --cat-orange: #fb923c;
+    --cat-purple: #c084fc;
 
     --secondary-accent: #38bdf8;
     --secondary-soft: rgba(56, 189, 248, 0.16);
-    --gold: #f59e0b;
-    --success: #22c55e;
-    --danger: #f43f5e;
-    --stat-track: #f1f5f9;
-  }
-
-  [data-theme="light"] {
-    --bg-canvas: #f1f4f9;
-    --bg-surface: #ffffff;
-    --bg-surface-alt: #e4eaf3;
-    --bg-header: #d53b47;
-    --header-text: #ffffff;
-    --header-muted: rgba(255, 255, 255, 0.85);
-    --bg-bottom-nav: #ffffff;
-    --border-subtle: rgba(15, 23, 42, 0.14);
-    --border-strong: rgba(15, 23, 42, 0.28);
-
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-
-    --accent: #d53b47;
-    --accent-hover: #b82d38;
-    --accent-soft: rgba(213, 59, 71, 0.12);
-    --accent-contrast: #ffffff;
-
-    --secondary-accent: #0284c7;
-    --secondary-soft: rgba(2, 132, 199, 0.14);
-    --gold: #d97706;
-    --success: #16a34a;
-    --danger: #e11d48;
-    --stat-track: #dbe3ef;
+    --gold: #fbbf24;
+    --success: #34d399;
+    --danger: #fb7185;
+    --stat-track: #0f172a;
   }
 
   [data-theme="pokedex"] {
-    --bg-canvas: #7f0d18;
-    --bg-surface: #9e1421;
-    --bg-surface-alt: #161d2b;
-    --bg-header: #650912;
+    --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
+    --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    --bg-canvas: #8c121e;
+    --canvas-dot: rgba(255, 224, 224, 0.15);
+
+    --bg-surface: #fff9f5;
+    --card-bg: linear-gradient(180deg, #ffffff 0%, #fdf6f2 58%, #f1e3dc 100%);
+    --card-border: #c59b95;
+    --card-bevel: #70101a;
+    --card-highlight: rgba(255, 255, 255, 0.92);
+    --card-shadow: rgba(55, 6, 12, 0.25);
+
+    --bg-surface-alt: #f3e4dd;
+    --inset-bg: linear-gradient(180deg, #f3e4dd 0%, #f8ece6 100%);
+    --inset-border: #d5b4a9;
+    --inset-shadow: rgba(112, 16, 26, 0.12);
+
+    --bg-header: rgba(114, 13, 23, 0.96);
+    --bg-bottom-nav: rgba(114, 13, 23, 0.96);
+    --nav-border: #550910;
     --header-text: #fff8f8;
-    --header-muted: rgba(255, 214, 217, 0.85);
-    --bg-bottom-nav: #650912;
-    --border-subtle: rgba(255, 255, 255, 0.22);
-    --border-strong: rgba(255, 255, 255, 0.42);
+    --header-muted: #ffd2d6;
 
-    --text-primary: #fff8f8;
-    --text-secondary: #ffd6d9;
-    --text-muted: #f5a3aa;
+    --border-subtle: #c59b95;
+    --border-strong: #9f7069;
+    --divider-dotted: #c99d96;
 
-    --accent: #facc15;
-    --accent-hover: #eab308;
-    --accent-soft: rgba(250, 204, 21, 0.2);
-    --accent-contrast: #1a1204;
+    --text-primary: #44181c;
+    --text-secondary: #6e353a;
+    --text-muted: #8a5156;
 
-    --secondary-accent: #38bdf8;
-    --secondary-soft: rgba(56, 189, 248, 0.22);
-    --gold: #fde047;
-    --success: #34d399;
-    --danger: #fda4af;
-    --stat-track: #f8fafc;
+    --accent: #ee7800;
+    --accent-hover: #d66400;
+    --accent-soft: #fff2e0;
+    --accent-contrast: #ffffff;
+    --btn-primary-bg: linear-gradient(180deg, #ff9933 0%, #ee7800 58%, #d66400 100%);
+    --btn-primary-border: #d66400;
+    --btn-primary-top: #ffc988;
+    --btn-primary-base: #a64b00;
+    --btn-primary-text: #ffffff;
+
+    --btn-secondary-bg: linear-gradient(180deg, #ffffff 0%, #f9f0ec 58%, #e5d2ca 100%);
+    --btn-secondary-border: #c59b95;
+    --btn-secondary-base: #966862;
+    --btn-secondary-text: #44181c;
+
+    --chip-active-bg: linear-gradient(180deg, #fff5e6 0%, #ffe1b8 100%);
+    --chip-active-border: #d96500;
+    --chip-active-text: #9a3412;
+
+    --cat-blue: #1d78b8;
+    --cat-mint: #16805a;
+    --cat-coral: #c93b62;
+    --cat-orange: #d96500;
+    --cat-purple: #7c44b8;
+
+    --secondary-accent: #1d78b8;
+    --secondary-soft: rgba(29, 120, 184, 0.14);
+    --gold: #d96500;
+    --success: #16805a;
+    --danger: #c93b62;
+    --stat-track: #ebd8d0;
   }
 
   html,
@@ -94,7 +215,8 @@
     overflow-x: clip;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'M PLUS Rounded 1c', system-ui, -apple-system, sans-serif;
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
@@ -102,14 +224,11 @@
   h1,
   h2,
   h3,
-  .font-display {
-    font-family: 'Silkscreen', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.02em;
-  }
-
+  .font-display,
   .font-pixel {
-    font-family: 'Silkscreen', ui-monospace, monospace;
-    letter-spacing: -0.02em;
+    font-family: 'M PLUS Rounded 1c', system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.015em;
   }
 
   .font-mono-num {
@@ -143,56 +262,123 @@
   overflow-x: clip;
   min-height: 100dvh;
   background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--canvas-dot) 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
   color: var(--text-primary);
 }
 
+/* Pearlescent 3DS Panel / Card (18px radius, 2px border, subtle lower bevel + top white shine) */
 .surface-card {
-  background-color: var(--bg-surface);
-  border: 2px solid var(--border-subtle);
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
-}
-
-.surface-inset {
-  background-color: var(--bg-surface-alt);
-  border: 2px solid var(--border-subtle);
-}
-
-.pixel-card-tile {
-  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 18px;
   box-shadow:
-    inset 0 -4px 0 rgba(0, 0, 0, 0.22),
-    0 4px 0 rgba(0, 0, 0, 0.42);
-  transition: transform 120ms ease, box-shadow 120ms ease;
+    0 3px 0 var(--card-bevel),
+    0 5px 10px var(--card-shadow),
+    inset 0 2px 0 var(--card-highlight);
+}
+
+/* Recessed / Inset Banner & Input Surface (12px radius) */
+.surface-inset {
+  background: var(--inset-bg);
+  border: 2px solid var(--inset-border);
+  border-radius: 12px;
+  box-shadow: inset 0 2px 4px var(--inset-shadow);
+}
+
+/* Primary Glossy Orange Button (14px radius, 4px base -> sinks 2px on press) */
+.btn-primary {
+  background: var(--btn-primary-bg);
+  border: 2px solid var(--btn-primary-border);
+  border-top-color: var(--btn-primary-top);
+  border-bottom: 4px solid var(--btn-primary-base);
+  border-radius: 14px;
+  color: var(--btn-primary-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 90ms ease, border-bottom-width 90ms ease, filter 120ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* Secondary Cushion Pearlescent Button (14px radius, 4px base -> sinks 2px on press) */
+.btn-secondary {
+  background: var(--btn-secondary-bg);
+  border: 2px solid var(--btn-secondary-border);
+  border-bottom: 4px solid var(--btn-secondary-base);
+  border-radius: 14px;
+  color: var(--btn-secondary-text);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 90ms ease, border-bottom-width 90ms ease, filter 120ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  filter: brightness(1.02);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* Active Chip / Selector (12px radius, cream-orange fill, #D96500 border, #9A3412 text) */
+.chip-active {
+  background: var(--chip-active-bg);
+  border: 2px solid var(--chip-active-border);
+  border-radius: 12px;
+  color: var(--chip-active-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* 3DS System Screen Dotted Divider */
+.divider-dotted {
+  border-top: 2px dotted var(--divider-dotted);
+}
+
+.divider-dotted-b {
+  border-bottom: 2px dotted var(--divider-dotted);
+}
+
+.divide-dotted > :not(:first-child) {
+  border-top: 2px dotted var(--divider-dotted);
+}
+
+/* Colorful Pokédex Pokémon Tiles (18px radius with soft tactile bevel) */
+.pixel-card-tile {
+  border: 2px solid rgba(255, 255, 255, 0.42);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.16),
+    0 3px 0 rgba(74, 70, 52, 0.32);
+  transition: transform 90ms ease, box-shadow 90ms ease;
 }
 
 .pixel-card-tile:active {
   transform: translateY(2px);
   box-shadow:
-    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
-    0 2px 0 rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 1px 0 rgba(74, 70, 52, 0.32);
 }
 
 .pixel-grid-overlay {
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-  background-size: 10px 10px;
+    radial-gradient(rgba(255, 255, 255, 0.18) 1.25px, transparent 1.25px);
+  background-size: 14px 14px;
 }
 
 .pixel-text-shadow {
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.38);
 }
 
-.pixel-btn {
-  border: 2px solid var(--border-subtle);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.32);
-  transition: transform 100ms ease;
-}
-
-.pixel-btn:active {
-  transform: translateY(1px);
-}
-
-/* Custom sleek scrollbars for horizontal sprite galleries */
+/* Custom sleek scrollbars for horizontal galleries */
 .thin-scroll::-webkit-scrollbar {
   height: 5px;
   width: 5px;

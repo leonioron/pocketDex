@@ -23,7 +23,6 @@ import {
 } from './services/storage';
 import type {
   AppTab,
-  AppTheme,
   CacheStats,
   MainlineGame,
   MoveEntry,
@@ -37,12 +36,6 @@ import {
   formatDisplayName,
   getLocalDateISO,
 } from './utils/formatters';
-
-const THEME_META_COLORS: Record<AppTheme, string> = {
-  dark: '#D53B47',
-  light: '#D53B47',
-  pokedex: '#650912',
-};
 
 export default function App() {
   const [appState, setAppState] = useState<UserAppState>(() => createDefaultState());
@@ -108,12 +101,12 @@ export default function App() {
     };
   }, [refreshCacheStats]);
 
-  // Apply theme to document & meta theme-color
+  // Apply theme to document & keep dark #090D14 Android status bar protection color
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', appState.theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', THEME_META_COLORS[appState.theme]);
+      metaTheme.setAttribute('content', '#090D14');
     }
   }, [appState.theme]);
 
@@ -242,11 +235,16 @@ export default function App() {
     [refreshCacheStats]
   );
 
-  const navItems: { id: AppTab; label: string; icon: typeof BookOpen }[] = [
-    { id: 'pokedex', label: 'Pokédex', icon: BookOpen },
-    { id: 'games', label: 'Jogos', icon: Gamepad2 },
-    { id: 'moves', label: 'Golpes', icon: Swords },
-    { id: 'settings', label: 'Ajustes', icon: Settings },
+  const navItems: {
+    id: AppTab;
+    label: string;
+    icon: typeof BookOpen;
+    iconColor: string;
+  }[] = [
+    { id: 'pokedex', label: 'Pokédex', icon: BookOpen, iconColor: 'var(--cat-coral)' },
+    { id: 'games', label: 'Jogos', icon: Gamepad2, iconColor: 'var(--cat-purple)' },
+    { id: 'moves', label: 'Golpes', icon: Swords, iconColor: 'var(--cat-orange)' },
+    { id: 'settings', label: 'Ajustes', icon: Settings, iconColor: 'var(--cat-blue)' },
   ];
 
   const handleSwitchTab = (tab: AppTab) => {
@@ -261,16 +259,19 @@ export default function App() {
     <div className="app-root flex flex-col">
       {/* Fixed Safe-Top Protection Band (>= 32px for Android status bar) */}
       <div
-        className="fixed top-0 left-0 right-0 z-50 h-safe-top"
-        style={{ backgroundColor: 'var(--bg-header)' }}
+        className="fixed top-0 left-0 right-0 z-50 h-safe-top bg-[#090D14]"
         aria-hidden="true"
       />
       <div className="h-safe-top shrink-0" aria-hidden="true" />
 
-      {/* Sticky Header positioned below safe-top band */}
+      {/* Sticky Translucent Cream Header positioned below safe-top band */}
       <header
-        className="sticky top-safe-top z-40 border-b-2 border-black/25 shadow-[0_3px_0_rgba(0,0,0,0.28)]"
-        style={{ backgroundColor: 'var(--bg-header)', color: 'var(--header-text)' }}
+        className="sticky top-safe-top z-40 border-b-2 backdrop-blur-md shadow-[0_2px_8px_rgba(74,70,52,0.08)]"
+        style={{
+          backgroundColor: 'var(--bg-header)',
+          borderColor: 'var(--nav-border)',
+          color: 'var(--header-text)',
+        }}
       >
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-6 min-w-0">
           {/* Brand Logo + Version ONLY (strict header rule) */}
@@ -278,13 +279,13 @@ export default function App() {
             <img
               src="/icons/icon-192.png"
               alt="DexPocket"
-              className="h-8 w-8 rounded-lg object-cover shrink-0 border-2 border-white/30"
+              className="h-8 w-8 rounded-[10px] object-cover shrink-0 border-2 border-[#B9B28E] shadow-xs"
             />
-            <span className="font-pixel font-bold text-base tracking-tight whitespace-nowrap pixel-text-shadow">
+            <span className="font-display font-extrabold text-lg tracking-tight whitespace-nowrap">
               DexPocket
             </span>
             <span
-              className="text-xs font-mono-num font-bold whitespace-nowrap"
+              className="text-xs font-mono-num font-bold whitespace-nowrap px-1.5 py-0.5 rounded-[10px]"
               style={{ color: 'var(--header-muted)' }}
             >
               {APP_VERSION}
@@ -304,13 +305,17 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => handleSwitchTab(item.id)}
-                  className={`min-h-[44px] px-3.5 rounded-xl flex items-center gap-2 text-xs font-pixel font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 flex items-center gap-2 text-xs font-display font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-black/30 text-white border-2 border-white/35'
-                      : 'text-white/80 hover:text-white hover:bg-black/15'
+                      ? 'chip-active'
+                      : 'rounded-[12px] border-2 border-transparent hover:bg-black/5'
                   }`}
+                  style={!active ? { color: 'var(--header-text)' } : undefined}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: active ? 'var(--chip-active-text)' : item.iconColor }}
+                  />
                   <span>{item.label}</span>
                 </button>
               );
@@ -363,10 +368,13 @@ export default function App() {
       {/* Mobile Fixed Bottom Navigation Bar (4 tabs) */}
       <nav
         aria-label="Navegação inferior"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t-2 border-[var(--border-subtle)] pb-safe-bottom"
-        style={{ backgroundColor: 'var(--bg-bottom-nav)' }}
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t-2 backdrop-blur-md pb-safe-bottom shadow-[0_-2px_10px_rgba(74,70,52,0.08)]"
+        style={{
+          backgroundColor: 'var(--bg-bottom-nav)',
+          borderColor: 'var(--nav-border)',
+        }}
       >
-        <div className="grid grid-cols-4 items-center px-1 pt-1 min-w-0">
+        <div className="grid grid-cols-4 gap-1 items-center px-2 pt-1.5 min-w-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -375,12 +383,18 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSwitchTab(item.id)}
-                className={`min-h-[52px] min-w-[44px] flex flex-col items-center justify-center gap-1 rounded-xl transition-colors cursor-pointer ${
-                  active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                className={`min-h-[52px] min-w-[44px] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                  active
+                    ? 'chip-active'
+                    : 'rounded-[12px] border-2 border-transparent'
                 }`}
+                style={!active ? { color: 'var(--header-muted)' } : undefined}
               >
-                <Icon className="h-5 w-5 shrink-0" />
-                <span className="text-[9px] font-pixel font-bold tracking-tight leading-none truncate max-w-full px-1">
+                <Icon
+                  className="h-5 w-5 shrink-0"
+                  style={{ color: active ? 'var(--chip-active-text)' : item.iconColor }}
+                />
+                <span className="text-[10px] font-display font-bold tracking-tight leading-none truncate max-w-full px-1">
                   {item.label}
                 </span>
               </button>
@@ -394,7 +408,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] px-4 py-2.5 rounded-2xl surface-card shadow-xl border border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)]"
+          className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] px-4 py-2.5 surface-card text-xs font-bold text-[var(--text-primary)]"
         >
           {toast.message}
         </div>

@@ -20,10 +20,12 @@ const STORE_POKEMON = 'pokemon_cache';
 const STORE_MOVES = 'move_cache';
 const STORE_META = 'meta_cache';
 
+const THEME_3DS_MIGRATION_KEY = 'dexpocket_theme_3ds_v1';
+
 export function createDefaultState(): UserAppState {
   return {
     version: APP_VERSION,
-    theme: 'dark',
+    theme: 'light',
     favorites: [25, 6, 131],
     captured: {
       1: getLocalDateISO(),
@@ -36,10 +38,21 @@ export function createDefaultState(): UserAppState {
 }
 
 function normalizeLoadedState(raw: Partial<UserAppState>): UserAppState {
-  const theme =
+  let theme: UserAppState['theme'] =
     raw.theme === 'dark' || raw.theme === 'light' || raw.theme === 'pokedex'
       ? raw.theme
-      : 'dark';
+      : 'light';
+
+  // One-time migration so returning users immediately experience the new 3DS cream theme
+  try {
+    if (!localStorage.getItem(THEME_3DS_MIGRATION_KEY)) {
+      localStorage.setItem(THEME_3DS_MIGRATION_KEY, '1');
+      theme = 'light';
+    }
+  } catch {
+    // Ignore storage access issues
+  }
+
   const favorites = Array.isArray(raw.favorites)
     ? raw.favorites.map(Number).filter((n) => Number.isInteger(n) && n >= 1)
     : [];

@@ -64,7 +64,7 @@ export function MoveDetailModal({
   } = useInfiniteList(learnerIds, {
     initialCount: LEARNERS_BATCH_SIZE,
     step: LEARNERS_BATCH_SIZE,
-    resetKey: moveName ?? '',
+    resetKey: `${moveName ?? ''}|${move?.id ?? 0}`,
     scrollRootRef: scrollContainerRef,
   });
 
@@ -72,26 +72,26 @@ export function MoveDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm pt-safe-top px-0 sm:px-4 pb-0 sm:pb-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm pt-safe-top px-0 sm:px-4 pb-0 sm:pb-4"
       role="dialog"
       aria-modal="true"
       aria-label="Detalhes do Golpe"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-full sm:max-w-lg min-w-0 max-h-full flex flex-col rounded-t-3xl sm:rounded-3xl surface-card shadow-2xl overflow-hidden"
+        className="w-full max-w-full sm:max-w-lg min-w-0 max-h-full flex flex-col rounded-t-[18px] sm:rounded-[18px] surface-card overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border-subtle)] min-w-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 divider-dotted-b min-w-0">
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-display font-bold text-[var(--text-primary)] truncate">
+            <h2 className="text-lg font-display font-extrabold text-[var(--text-primary)] truncate">
               {formatDisplayName(moveName)}
             </h2>
             {move && (
-              <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5">
+              <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5 font-semibold">
                 <span className="inline-flex items-center gap-1.5">
                   <span
-                    className="h-2 w-2 rounded-full"
+                    className="h-2.5 w-2.5 rounded-[10px]"
                     style={{ backgroundColor: TYPE_META_MAP[move.type].color }}
                   />
                   {TYPE_META_MAP[move.type].labelPt}
@@ -99,7 +99,7 @@ export function MoveDetailModal({
                 <span aria-hidden="true">·</span>
                 <span>{formatDamageClassPt(move.damageClass)}</span>
                 <span aria-hidden="true">·</span>
-                <span>Gen {move.generation}</span>
+                <span className="font-mono-num">Gen {move.generation}</span>
               </div>
             )}
           </div>
@@ -109,7 +109,7 @@ export function MoveDetailModal({
             onClick={onClose}
             aria-label="Fechar detalhes do golpe"
             title="Fechar"
-            className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center rounded-xl surface-inset text-[var(--text-primary)] cursor-pointer"
+            className="min-h-[44px] min-w-[44px] shrink-0 flex items-center justify-center btn-secondary cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -119,10 +119,10 @@ export function MoveDetailModal({
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12 gap-2 text-[var(--text-secondary)]">
               <Loader2 className="h-6 w-6 animate-spin text-[var(--accent)]" />
-              <span className="text-xs">Carregando dados do golpe...</span>
+              <span className="text-xs font-display font-bold">Carregando dados do golpe...</span>
             </div>
           ) : !move ? (
-            <div className="surface-inset rounded-2xl p-6 text-center text-sm text-[var(--text-secondary)]">
+            <div className="surface-inset p-6 text-center text-sm text-[var(--text-secondary)]">
               Não foi possível carregar este golpe offline. Conecte-se uma vez para salvá-lo no cache.
             </div>
           ) : (
@@ -136,9 +136,11 @@ export function MoveDetailModal({
                 ].map((metric) => (
                   <div
                     key={metric.label}
-                    className="surface-inset rounded-xl p-2.5 text-center min-w-0"
+                    className="surface-inset p-2.5 text-center min-w-0"
                   >
-                    <p className="text-[11px] text-[var(--text-muted)] truncate">{metric.label}</p>
+                    <p className="text-[11px] font-bold text-[var(--text-secondary)] truncate">
+                      {metric.label}
+                    </p>
                     <p className="text-base font-mono-num font-bold text-[var(--text-primary)] mt-0.5">
                       {metric.value}
                     </p>
@@ -147,17 +149,19 @@ export function MoveDetailModal({
               </div>
 
               <div className="space-y-1.5 min-w-0">
-                <h3 className="text-xs font-semibold text-[var(--text-secondary)]">Efeito</h3>
+                <h3 className="text-xs font-display font-extrabold text-[var(--text-secondary)]">
+                  Efeito
+                </h3>
                 <p className="text-sm text-[var(--text-primary)] leading-relaxed">{move.effect}</p>
               </div>
 
               {learnerIds.length > 0 && (
-                <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)] min-w-0">
-                  <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+                <div className="space-y-2.5 pt-4 divider-dotted min-w-0">
+                  <h3 className="text-xs font-display font-extrabold text-[var(--text-secondary)]">
                     Pokémon que aprendem ({learnerIds.length})
                   </h3>
 
-                  <div className="divide-y divide-[var(--border-subtle)] surface-inset rounded-2xl overflow-hidden min-w-0">
+                  <div className="divide-dotted surface-inset overflow-hidden min-w-0">
                     {visibleLearners.map((pid) => {
                       const info = dexMap.get(pid);
                       return (
@@ -168,11 +172,11 @@ export function MoveDetailModal({
                             onClose();
                             onSelectPokemon(pid);
                           }}
-                          className="w-full min-h-[56px] px-3 py-2 flex items-center gap-3 text-left hover:bg-white/5 transition-colors cursor-pointer min-w-0"
+                          className="w-full min-h-[56px] px-3 py-2 flex items-center gap-3 text-left hover:bg-black/5 transition-colors cursor-pointer min-w-0"
                         >
                           <div
                             style={{ backgroundColor: getPokemonCardColor(pid, info?.types ?? []) }}
-                            className="h-11 w-11 rounded-xl pixel-grid-overlay flex items-center justify-center shrink-0 border border-white/20"
+                            className="h-11 w-11 rounded-[10px] pixel-grid-overlay flex items-center justify-center shrink-0 border border-white/35"
                           >
                             <SpriteImage
                               src={getPixelSpriteUrl(pid)}
@@ -183,10 +187,10 @@ export function MoveDetailModal({
                             />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                            <p className="text-sm font-display font-bold text-[var(--text-primary)] truncate">
                               {info ? formatDisplayName(info.name) : `Pokémon ${pid}`}
                             </p>
-                            <p className="text-xs font-mono-num text-[var(--text-muted)]">
+                            <p className="text-xs font-mono-num text-[var(--text-secondary)]">
                               {formatDexId(pid)}
                             </p>
                           </div>

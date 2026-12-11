@@ -88,10 +88,10 @@ function EvolutionNodeView({
         <button
           type="button"
           onClick={() => onSelect(stage.id)}
-          className={`flex items-center gap-3 p-2.5 rounded-xl min-h-[56px] min-w-0 flex-1 text-left transition-colors cursor-pointer ${
+          className={`flex items-center gap-3 p-2.5 min-h-[56px] min-w-0 flex-1 text-left transition-all cursor-pointer ${
             isCurrent
-              ? 'bg-[var(--accent-soft)] border-2 border-[var(--accent)]'
-              : 'surface-inset hover:border-[var(--border-strong)]'
+              ? 'chip-active'
+              : 'surface-inset hover:brightness-[0.98]'
           }`}
         >
           <SpriteImage
@@ -102,10 +102,10 @@ function EvolutionNodeView({
             className="h-12 w-12 shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-mono-num text-[var(--text-muted)]">
+            <p className="text-xs font-mono-num opacity-75">
               {formatDexId(stage.id)}
             </p>
-            <p className="text-sm font-pixel font-bold text-[var(--text-primary)] truncate">
+            <p className="text-sm font-display font-extrabold truncate">
               {formatDisplayName(stage.name)}
             </p>
           </div>
@@ -113,7 +113,10 @@ function EvolutionNodeView({
       </div>
 
       {stage.evolvesTo.length > 0 && (
-        <div className="pl-4 sm:pl-6 space-y-2.5 border-l-2 border-[var(--border-subtle)] min-w-0">
+        <div
+          className="pl-4 sm:pl-6 space-y-2.5 min-w-0"
+          style={{ borderLeft: '2px dotted var(--divider-dotted)' }}
+        >
           {stage.evolvesTo.map((child) => (
             <EvolutionNodeView
               key={child.id}
@@ -247,14 +250,14 @@ export function PokemonDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm pt-safe-top px-0 sm:px-4 pb-0 sm:pb-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm pt-safe-top px-0 sm:px-4 pb-0 sm:pb-4"
       role="dialog"
       aria-modal="true"
       aria-label="Detalhes do Pokémon"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-full sm:max-w-xl min-w-0 max-h-full flex flex-col rounded-t-3xl sm:rounded-3xl surface-card shadow-2xl overflow-hidden"
+        className="w-full max-w-full sm:max-w-xl min-w-0 max-h-full flex flex-col rounded-t-[18px] sm:rounded-[18px] surface-card overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Scrollable Full Detail Sheet (Screenshot-faithful Rounded Colored Hero + Dark Stats Body) */}
@@ -429,14 +432,14 @@ export function PokemonDetailModal({
                 </div>
 
                 {/* 5 Section Tabs (Status, Sprites, Mapa, Evolução, Golpes) */}
-                <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl surface-inset min-w-0">
+                <div className="grid grid-cols-5 gap-1 p-1 surface-inset min-w-0">
                   {(
                     [
-                      { id: 'stats', label: 'Status', shortLabel: 'Status', icon: BarChart3 },
-                      { id: 'sprites', label: 'Sprites', shortLabel: 'Sprites', icon: ImageIcon },
-                      { id: 'locations', label: 'Mapa', shortLabel: 'Mapa', icon: MapPin },
-                      { id: 'evolution', label: 'Evolução', shortLabel: 'Evol.', icon: ArrowRight },
-                      { id: 'moves', label: 'Golpes', shortLabel: 'Golpes', icon: Swords },
+                      { id: 'stats', label: 'Status', shortLabel: 'Status', icon: BarChart3, color: 'var(--cat-blue)' },
+                      { id: 'sprites', label: 'Sprites', shortLabel: 'Sprites', icon: ImageIcon, color: 'var(--cat-purple)' },
+                      { id: 'locations', label: 'Mapa', shortLabel: 'Mapa', icon: MapPin, color: 'var(--cat-mint)' },
+                      { id: 'evolution', label: 'Evolução', shortLabel: 'Evol.', icon: ArrowRight, color: 'var(--cat-coral)' },
+                      { id: 'moves', label: 'Golpes', shortLabel: 'Golpes', icon: Swords, color: 'var(--cat-orange)' },
                     ] as const
                   ).map((t) => {
                     const Icon = t.icon;
@@ -446,13 +449,16 @@ export function PokemonDetailModal({
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-1 rounded-xl text-[9px] sm:text-xs font-pixel font-bold transition-colors cursor-pointer whitespace-nowrap px-0.5 sm:px-1 min-w-0 ${
+                        className={`min-h-[44px] flex flex-col sm:flex-row items-center justify-center gap-1 text-[10px] sm:text-xs font-display font-bold transition-all cursor-pointer whitespace-nowrap px-0.5 sm:px-1 min-w-0 ${
                           active
-                            ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            ? 'chip-active'
+                            : 'rounded-[12px] border-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <Icon
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: active ? 'var(--chip-active-text)' : t.color }}
+                        />
                         <span className="sm:hidden truncate">{t.shortLabel}</span>
                         <span className="hidden sm:inline truncate">{t.label}</span>
                       </button>
@@ -508,14 +514,14 @@ export function PokemonDetailModal({
                     </p>
 
                     {/* Abilities */}
-                    <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)] min-w-0">
-                      <h3 className="text-xs font-pixel font-bold text-[var(--text-secondary)]">
+                    <div className="space-y-2 pt-4 divider-dotted min-w-0">
+                      <h3 className="text-xs font-display font-extrabold text-[var(--text-secondary)]">
                         Habilidades
                       </h3>
                       <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-[var(--text-primary)]">
                         {detail.abilities.map((ab) => (
                           <span key={ab.name} className="inline-flex items-center gap-1.5">
-                            <span className="font-semibold">{formatDisplayName(ab.name)}</span>
+                            <span className="font-bold">{formatDisplayName(ab.name)}</span>
                             {ab.isHidden && (
                               <span className="text-xs text-[var(--text-muted)]">(Oculta)</span>
                             )}
@@ -526,8 +532,8 @@ export function PokemonDetailModal({
 
                     {/* Type Effectiveness */}
                     {defenseProfile && (
-                      <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)] min-w-0">
-                        <h3 className="text-xs font-pixel font-bold text-[var(--text-secondary)]">
+                      <div className="space-y-3 pt-4 divider-dotted min-w-0">
+                        <h3 className="text-xs font-display font-extrabold text-[var(--text-secondary)]">
                           Efetividade Defensiva
                         </h3>
 
@@ -607,10 +613,10 @@ export function PokemonDetailModal({
                             key={sprite.id}
                             type="button"
                             onClick={() => setSelectedSpriteId(sprite.id)}
-                            className={`p-3 rounded-2xl flex flex-col items-center gap-2 text-center transition-colors cursor-pointer min-w-0 ${
+                            className={`p-3 flex flex-col items-center gap-2 text-center transition-all cursor-pointer min-w-0 ${
                               selected
-                                ? 'bg-[var(--accent-soft)] border-2 border-[var(--accent)]'
-                                : 'surface-inset hover:border-[var(--border-strong)]'
+                                ? 'chip-active'
+                                : 'surface-inset hover:brightness-[0.98]'
                             }`}
                           >
                             <div className="h-16 w-16 flex items-center justify-center">
@@ -771,10 +777,10 @@ export function PokemonDetailModal({
                           key={opt.id}
                           type="button"
                           onClick={() => setMoveFilter(opt.id)}
-                          className={`min-h-[44px] px-3.5 rounded-xl text-[11px] font-pixel font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                          className={`min-h-[44px] px-3.5 text-xs font-display font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                             moveFilter === opt.id
-                              ? 'bg-[var(--accent)] text-[var(--accent-contrast)]'
-                              : 'surface-inset text-[var(--text-secondary)]'
+                              ? 'chip-active'
+                              : 'btn-secondary'
                           }`}
                         >
                           {opt.label}
@@ -783,17 +789,17 @@ export function PokemonDetailModal({
                     </div>
 
                     {movesInfinite.visibleItems.length === 0 ? (
-                      <div className="surface-inset rounded-2xl p-6 text-center text-xs text-[var(--text-secondary)]">
+                      <div className="surface-inset p-6 text-center text-xs text-[var(--text-secondary)]">
                         Nenhum golpe encontrado neste filtro.
                       </div>
                     ) : (
-                      <div className="divide-y divide-[var(--border-subtle)] surface-inset rounded-2xl overflow-hidden min-w-0">
+                      <div className="divide-dotted surface-inset overflow-hidden min-w-0">
                         {movesInfinite.visibleItems.map((mv) => (
                           <button
                             key={`${mv.name}-${mv.learnMethod}`}
                             type="button"
                             onClick={() => onSelectMove(mv.name)}
-                            className="w-full min-h-[56px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/5 transition-colors cursor-pointer min-w-0"
+                            className="w-full min-h-[56px] px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-black/5 transition-colors cursor-pointer min-w-0"
                           >
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-pixel font-bold text-[var(--text-primary)] truncate">

@@ -51,7 +51,7 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
   return (
     <section className="pt-8 space-y-5 min-w-0">
       <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-pixel font-bold tracking-tight text-[var(--text-primary)] truncate">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--text-primary)] truncate">
           Jogos Principais
         </h1>
         <p className="text-xs text-[var(--text-secondary)] mt-1 font-mono-num">
@@ -62,15 +62,15 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
       {/* Search & Filters */}
       <div className="space-y-3 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex-1 min-w-0 flex items-center gap-2.5 px-3.5 min-h-[46px] rounded-2xl surface-card focus-within:border-[var(--accent)] transition-colors">
-            <Search className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+          <div className="flex-1 min-w-0 flex items-center gap-2.5 px-3.5 min-h-[46px] rounded-[12px] surface-card focus-within:border-[var(--accent)] transition-colors">
+            <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--cat-purple)' }} />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar jogo, região ou console (ex: Emerald, Hoenn, DS)"
               aria-label="Buscar jogos principais"
-              className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
+              className="flex-1 min-w-0 w-0 bg-transparent text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none"
             />
           </div>
 
@@ -84,9 +84,9 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
               }}
               aria-label="Limpar filtros de jogos"
               title="Limpar filtros"
-              className="min-h-[46px] min-w-[46px] shrink-0 flex items-center justify-center rounded-2xl surface-card text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="min-h-[46px] min-w-[46px] shrink-0 flex items-center justify-center btn-secondary cursor-pointer"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4" style={{ color: 'var(--cat-coral)' }} />
             </button>
           )}
         </div>
@@ -96,7 +96,7 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
             value={genFilter}
             onChange={(e) => setGenFilter(Number(e.target.value))}
             aria-label="Filtrar por geração"
-            className="w-full min-h-[44px] px-3 rounded-xl surface-card text-xs font-medium text-[var(--text-primary)] outline-none"
+            className="w-full min-h-[44px] px-3 rounded-[12px] surface-card text-xs font-bold text-[var(--text-primary)] outline-none"
           >
             <option value={0}>Todas as gerações (I–IX)</option>
             {GENERATIONS.map((g) => (
@@ -110,7 +110,7 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
             value={platformFilter}
             onChange={(e) => setPlatformFilter(e.target.value as GamePlatform | '')}
             aria-label="Filtrar por console"
-            className="w-full min-h-[44px] px-3 rounded-xl surface-card text-xs font-medium text-[var(--text-primary)] outline-none"
+            className="w-full min-h-[44px] px-3 rounded-[12px] surface-card text-xs font-bold text-[var(--text-primary)] outline-none"
           >
             <option value="">Todos os consoles</option>
             {GAME_PLATFORMS.map((plat) => (
@@ -122,12 +122,12 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
         </div>
       </div>
 
-      {/* Games List with Cover Thumbnails & Infinite Scroll */}
+      {/* Games List with Official Covers & Infinite Scroll */}
       <div className="space-y-3 min-w-0">
         {visibleItems.length === 0 ? (
-          <div className="surface-card rounded-2xl p-8 text-center space-y-2">
-            <Gamepad2 className="h-10 w-10 mx-auto text-[var(--text-muted)] opacity-70" />
-            <p className="text-sm font-pixel text-[var(--text-primary)]">
+          <div className="surface-card p-8 text-center space-y-2">
+            <Gamepad2 className="h-10 w-10 mx-auto opacity-80" style={{ color: 'var(--cat-purple)' }} />
+            <p className="text-sm font-display font-extrabold text-[var(--text-primary)]">
               Nenhum jogo encontrado
             </p>
             <p className="text-xs text-[var(--text-secondary)]">
@@ -141,14 +141,14 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
                 key={game.id}
                 type="button"
                 onClick={() => onSelectGame(game)}
-                className="w-full surface-card rounded-2xl overflow-hidden text-left hover:border-[var(--border-strong)] transition-colors cursor-pointer min-w-0 block"
+                className="w-full surface-card overflow-hidden text-left transition-transform active:translate-y-[2px] cursor-pointer min-w-0 block"
               >
-                {/* Colored Pixel Banner Header Strip */}
+                {/* Colored Banner Header Strip */}
                 <div
                   style={{ backgroundColor: game.accentColor }}
                   className="pixel-grid-overlay px-3.5 py-2 flex items-center justify-between gap-2 text-white min-w-0"
                 >
-                  <span className="text-[11px] font-pixel font-bold pixel-text-shadow truncate">
+                  <span className="text-xs font-display font-extrabold pixel-text-shadow truncate">
                     Gen {game.generationRoman} · {game.region}
                   </span>
                   <span className="text-[11px] font-mono-num font-bold pixel-text-shadow shrink-0">
@@ -156,23 +156,23 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
                   </span>
                 </div>
 
-                {/* Card Body with Compact Box Art Cover */}
+                {/* Card Body with Official Cover */}
                 <div className="p-3.5 flex items-center gap-3.5 min-w-0">
                   <GameBoxCover game={game} compact />
 
                   <div className="min-w-0 flex-1 space-y-1.5">
-                    <h2 className="text-sm sm:text-base font-pixel font-bold text-[var(--text-primary)] truncate">
+                    <h2 className="text-base font-display font-extrabold text-[var(--text-primary)] truncate">
                       {game.title}
                     </h2>
                     <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
                       {game.summary}
                     </p>
-                    <p className="text-[11px] font-mono-num text-[var(--text-muted)]">
+                    <p className="text-[11px] font-mono-num font-semibold text-[var(--text-muted)]">
                       Dex {game.dexRange} · {game.highlights.length} destaques
                     </p>
                   </div>
 
-                  <ChevronRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
+                  <ChevronRight className="h-5 w-5 text-[var(--text-muted)] shrink-0" />
                 </div>
               </button>
             ))}
