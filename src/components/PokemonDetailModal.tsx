@@ -3,8 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
-  Check,
-  Heart,
   Image as ImageIcon,
   Loader2,
   MapPin,
@@ -43,13 +41,9 @@ type DetailTab = 'stats' | 'sprites' | 'locations' | 'evolution' | 'moves';
 
 interface PokemonDetailModalProps {
   pokemonId: number | null;
-  isFavorite: boolean;
-  isCaptured: boolean;
   onClose: () => void;
   onSelectPokemon: (id: number) => void;
   onSelectMove: (moveName: string) => void;
-  onToggleFavorite: (id: number) => void;
-  onToggleCaptured: (id: number) => void;
 }
 
 const MOVES_BATCH_SIZE = 5;
@@ -133,13 +127,9 @@ function EvolutionNodeView({
 
 export function PokemonDetailModal({
   pokemonId,
-  isFavorite,
-  isCaptured,
   onClose,
   onSelectPokemon,
   onSelectMove,
-  onToggleFavorite,
-  onToggleCaptured,
 }: PokemonDetailModalProps) {
   const [detail, setDetail] = useState<PokemonDetail | null>(null);
   const [loading, setLoading] = useState(false);
@@ -250,7 +240,7 @@ export function PokemonDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm pt-safe-top px-0 sm:px-4 pb-0 sm:pb-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm pt-safe-top pb-safe-bottom px-0 sm:px-4 sm:pt-[max(1rem,var(--app-safe-top))] sm:pb-[max(1rem,var(--app-safe-bottom))]"
       role="dialog"
       aria-modal="true"
       aria-label="Detalhes do Pokémon"
@@ -288,30 +278,6 @@ export function PokemonDetailModal({
                 <span className="font-pixel font-mono-num text-xs font-bold mr-1 pixel-text-shadow">
                   {formatDexId(pokemonId)}
                 </span>
-
-                <button
-                  type="button"
-                  onClick={() => onToggleFavorite(pokemonId)}
-                  aria-label={isFavorite ? 'Remover favorito' : 'Favoritar'}
-                  title="Favorito"
-                  className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
-                    isFavorite ? 'bg-black/35 text-[#FFE066]' : 'bg-black/20 text-white/85'
-                  }`}
-                >
-                  <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onToggleCaptured(pokemonId)}
-                  aria-label={isCaptured ? 'Desmarcar capturado' : 'Capturado'}
-                  title="Capturado"
-                  className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
-                    isCaptured ? 'bg-black/35 text-[#6EE7B7]' : 'bg-black/20 text-white/85'
-                  }`}
-                >
-                  <Check className="h-4 w-4" />
-                </button>
 
                 <button
                   type="button"

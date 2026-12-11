@@ -29,22 +29,17 @@ const POKEDEX_BATCH_SIZE = 50;
 interface PokedexViewProps {
   dexList: PokemonSummary[];
   loadingIndex: boolean;
-  favorites: number[];
-  captured: Record<number, string>;
   onSelectPokemon: (id: number) => void;
 }
 
 export function PokedexView({
   dexList,
   loadingIndex,
-  favorites,
-  captured,
   onSelectPokemon,
 }: PokedexViewProps) {
   const [query, setQuery] = useState('');
   const [genFilter, setGenFilter] = useState<number>(0);
   const [typeFilter, setTypeFilter] = useState<PokemonTypeName | ''>('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'favorites' | 'captured'>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [pixelMode, setPixelMode] = useState(true);
   const [typeAllowedIds, setTypeAllowedIds] = useState<Set<number> | null>(null);
@@ -68,14 +63,10 @@ export function PokedexView({
     };
   }, [typeFilter]);
 
-  const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
-
   const filteredList = useMemo(() => {
     const q = query.trim().toLowerCase().replace(/^#/, '');
     return dexList.filter((p) => {
       if (genFilter > 0 && p.generation !== genFilter) return false;
-      if (statusFilter === 'favorites' && !favoriteSet.has(p.id)) return false;
-      if (statusFilter === 'captured' && !captured[p.id]) return false;
       if (typeFilter) {
         if (p.types.length > 0) {
           if (!p.types.includes(typeFilter)) return false;
@@ -93,7 +84,7 @@ export function PokedexView({
       }
       return true;
     });
-  }, [dexList, query, genFilter, statusFilter, favoriteSet, captured, typeFilter, typeAllowedIds]);
+  }, [dexList, query, genFilter, typeFilter, typeAllowedIds]);
 
   const {
     visibleItems,
@@ -107,18 +98,15 @@ export function PokedexView({
   } = useInfiniteList(filteredList, {
     initialCount: POKEDEX_BATCH_SIZE,
     step: POKEDEX_BATCH_SIZE,
-    resetKey: `${query}|${genFilter}|${typeFilter}|${statusFilter}|${loadingIndex ? 1 : 0}|${loadingType ? 1 : 0}`,
+    resetKey: `${query}|${genFilter}|${typeFilter}|${loadingIndex ? 1 : 0}|${loadingType ? 1 : 0}`,
   });
 
-  const hasActiveFilters = Boolean(
-    query || genFilter > 0 || typeFilter || statusFilter !== 'all'
-  );
+  const hasActiveFilters = Boolean(query || genFilter > 0 || typeFilter);
 
   const handleResetFilters = () => {
     setQuery('');
     setGenFilter(0);
     setTypeFilter('');
-    setStatusFilter('all');
   };
 
   return (
@@ -130,7 +118,7 @@ export function PokedexView({
             Pokédex
           </h1>
           <p className="text-xs text-[var(--canvas-text-muted)] mt-1 font-mono-num">
-            {dexList.length} espécies · {Object.keys(captured).length} capturados · {favorites.length} fav
+            {dexList.length} espécies disponíveis
           </p>
         </div>
 
@@ -202,30 +190,6 @@ export function PokedexView({
               <RotateCcw className="h-4 w-4" style={{ color: 'var(--cat-coral)' }} />
             </button>
           )}
-        </div>
-
-        {/* Status Segmented Control */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 surface-inset min-w-0">
-          {(
-            [
-              { id: 'all', label: 'Todos' },
-              { id: 'favorites', label: 'Favoritos' },
-              { id: 'captured', label: 'Capturados' },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setStatusFilter(item.id)}
-              className={`min-h-[44px] text-xs font-display font-bold transition-all cursor-pointer whitespace-nowrap ${
-                statusFilter === item.id
-                  ? 'chip-active'
-                  : 'rounded-[12px] border-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
         </div>
 
         {/* Expandable Generation & Type Filters */}

@@ -26,13 +26,6 @@ export function createDefaultState(): UserAppState {
   return {
     version: APP_VERSION,
     theme: 'pokedex',
-    favorites: [25, 6, 131],
-    captured: {
-      1: getLocalDateISO(),
-      4: getLocalDateISO(),
-      7: getLocalDateISO(),
-      25: getLocalDateISO(),
-    },
     updatedAt: getLocalDateISO(),
   };
 }
@@ -53,23 +46,9 @@ function normalizeLoadedState(raw: Partial<UserAppState>): UserAppState {
     // Ignore storage access issues
   }
 
-  const favorites = Array.isArray(raw.favorites)
-    ? raw.favorites.map(Number).filter((n) => Number.isInteger(n) && n >= 1)
-    : [];
-  const captured: Record<number, string> = {};
-  if (raw.captured && typeof raw.captured === 'object') {
-    for (const [k, v] of Object.entries(raw.captured)) {
-      const id = Number(k);
-      if (Number.isInteger(id) && id >= 1 && typeof v === 'string') {
-        captured[id] = v;
-      }
-    }
-  }
   return {
     version: APP_VERSION,
     theme,
-    favorites,
-    captured,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : getLocalDateISO(),
   };
 }
@@ -349,17 +328,9 @@ export function serializeBackupJson(state: UserAppState): string {
 }
 
 export function mergeUserStates(current: UserAppState, incoming: UserAppState): UserAppState {
-  const favorites = Array.from(new Set([...current.favorites, ...incoming.favorites]));
-  const captured: Record<number, string> = {
-    ...incoming.captured,
-    ...current.captured,
-  };
-
   return {
     version: APP_VERSION,
-    theme: current.theme,
-    favorites,
-    captured,
+    theme: incoming.theme ?? current.theme,
     updatedAt: getLocalDateISO(),
   };
 }

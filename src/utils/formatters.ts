@@ -1,4 +1,4 @@
-import type { BackupPayload, MoveLearnMethod, PokemonSummary, UserAppState } from '../types/pokemon';
+import type { BackupPayload, MoveLearnMethod, UserAppState } from '../types/pokemon';
 
 export const APP_VERSION = '1.0.0';
 
@@ -132,80 +132,15 @@ export function validateBackupJson(rawText: string): {
         ? candidate.theme
         : 'pokedex';
 
-    const favorites = Array.isArray(candidate.favorites)
-      ? Array.from(
-          new Set(
-            candidate.favorites
-              .map((n) => Number(n))
-              .filter((n) => Number.isInteger(n) && n >= 1 && n <= 2000)
-          )
-        )
-      : [];
-
-    const captured: Record<number, string> = {};
-    if (candidate.captured && typeof candidate.captured === 'object') {
-      for (const [k, v] of Object.entries(candidate.captured)) {
-        const id = Number(k);
-        if (Number.isInteger(id) && id >= 1 && id <= 2000 && typeof v === 'string') {
-          captured[id] = v;
-        }
-      }
-    }
-
     return {
       valid: true,
       state: {
         version: APP_VERSION,
         theme,
-        favorites,
-        captured,
         updatedAt: getLocalDateISO(),
       },
     };
   } catch {
     return { valid: false, error: 'Não foi possível ler o JSON. Verifique a sintaxe.' };
   }
-}
-
-export function buildCollectionCsv(
-  state: UserAppState,
-  dexMap: Map<number, PokemonSummary>
-): string {
-  const escape = (val: string | number) => {
-    const str = String(val);
-    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  };
-
-  const rows: string[] = [
-    ['Numero', 'Nome', 'Tipos', 'Favorito', 'Capturado', 'DataCaptura'].join(','),
-  ];
-
-  const allIds = new Set<number>([
-    ...state.favorites,
-    ...Object.keys(state.captured).map(Number),
-  ]);
-
-  const sortedIds = Array.from(allIds).sort((a, b) => a - b);
-
-  for (const id of sortedIds) {
-    const info = dexMap.get(id);
-    const capturedDate = state.captured[id] ?? '';
-    rows.push(
-      [
-        formatDexId(id),
-        info ? formatDisplayName(info.name) : `Pokemon ${id}`,
-        info ? info.types.join('/') : '',
-        state.favorites.includes(id) ? 'Sim' : 'Nao',
-        capturedDate ? 'Sim' : 'Nao',
-        capturedDate,
-      ]
-        .map(escape)
-        .join(',')
-    );
-  }
-
-  return rows.join('\n');
 }

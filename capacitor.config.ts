@@ -4,12 +4,12 @@ const config: CapacitorConfig = {
   appId: 'com.dexpocket.pokedex',
   appName: 'DexPocket',
   webDir: 'dist',
-  backgroundColor: '#090D14',
+  backgroundColor: '#B02430',
   server: {
     androidScheme: 'https',
   },
   android: {
-    backgroundColor: '#090D14',
+    backgroundColor: '#B02430',
   },
 };
 

@@ -144,8 +144,6 @@ export interface MainlineGame {
 export interface UserAppState {
   version: string;
   theme: AppTheme;
-  favorites: number[];
-  captured: Record<number, string>; // pokemonId -> local YYYY-MM-DD
   updatedAt: string;
 }
 

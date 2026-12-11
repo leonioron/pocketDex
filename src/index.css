@@ -3,8 +3,9 @@
 @layer base {
   :root,
   [data-theme="light"] {
-    --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
+    --app-safe-top: env(safe-area-inset-top, 0px);
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bottom-nav-height: 68px;
 
     /* 1. Creme 3DS (Padrão) */
     --bg-canvas: #efe7a3;
@@ -87,8 +88,9 @@
 
   /* 2. Escuro 3DS (Grafite Oliva Quente + Glossy Laranja) */
   [data-theme="dark"] {
-    --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
+    --app-safe-top: env(safe-area-inset-top, 0px);
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bottom-nav-height: 68px;
 
     --bg-canvas: #1c1b17;
     --canvas-dot: rgba(214, 204, 154, 0.15);
@@ -161,8 +163,9 @@
 
   /* 3. Pokédex 3DS (Vermelho Retrô Pontilhado + Cartões Perolados) */
   [data-theme="pokedex"] {
-    --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
+    --app-safe-top: env(safe-area-inset-top, 0px);
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --bottom-nav-height: 68px;
 
     --bg-canvas: #c43741;
     --canvas-dot: rgba(255, 240, 224, 0.22);
@@ -274,7 +277,17 @@
 }
 
 .pb-safe-bottom {
-  padding-bottom: max(8px, var(--app-safe-bottom));
+  padding-bottom: var(--app-safe-bottom);
+}
+
+.pb-main-safe {
+  padding-bottom: calc(var(--bottom-nav-height) + var(--app-safe-bottom) + 1.5rem);
+}
+
+@media (min-width: 768px) {
+  .pb-main-safe {
+    padding-bottom: 3rem;
+  }
 }
 
 .pixel-sprite {

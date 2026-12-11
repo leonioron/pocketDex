@@ -80,14 +80,14 @@ export function GameCoverLightbox({ game, open, onClose }: GameCoverLightboxProp
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md pt-safe-top px-4 pb-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md pt-safe-top pb-safe-bottom px-4"
       role="dialog"
       aria-modal="true"
       aria-label={`Capa oficial de ${game.title}`}
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl flex flex-col gap-4 min-w-0"
+        className="w-full max-w-xl py-4 flex flex-col gap-4 min-w-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 text-white min-w-0">

@@ -4,7 +4,6 @@ import {
   ClipboardCopy,
   Database,
   Download,
-  FileSpreadsheet,
   Moon,
   Palette,
   Sun,
@@ -20,7 +19,6 @@ interface SettingsViewProps {
   cacheStats: CacheStats;
   onChangeTheme: (theme: AppTheme) => void;
   onExportJson: () => void;
-  onExportCsv: () => void;
   onImportState: (incoming: UserAppState, mode: 'merge' | 'replace') => void;
   onOpenJsonTextModal: () => void;
   onClearApiCache: () => void;
@@ -32,7 +30,6 @@ export function SettingsView({
   cacheStats,
   onChangeTheme,
   onExportJson,
-  onExportCsv,
   onImportState,
   onOpenJsonTextModal,
   onClearApiCache,
@@ -107,7 +104,7 @@ export function SettingsView({
           Ajustes &amp; Dados
         </h1>
         <p className="text-xs text-[var(--canvas-text-muted)] mt-1">
-          Temas, backup offline JSON/CSV e cache local do DexPocket v{APP_VERSION}
+          Temas, backup offline JSON e cache local do DexPocket v{APP_VERSION}
         </p>
       </div>
 
@@ -155,11 +152,11 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Data Portability (JSON / CSV / Text Fallback) */}
+      {/* Data Portability (JSON / Text Fallback) */}
       <div className="surface-card p-4 space-y-4 min-w-0">
         <div className="min-w-0">
           <h2 className="text-sm font-display font-extrabold text-[var(--text-primary)]">
-            Portabilidade Offline (JSON &amp; CSV)
+            Backup Offline (JSON)
           </h2>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             No Android nativo usa compartilhamento do sistema; na Web realiza download direto.
@@ -167,7 +164,7 @@ export function SettingsView({
         </div>
 
         {/* Export actions */}
-        <div className="grid grid-cols-3 gap-2.5 min-w-0">
+        <div className="grid grid-cols-2 gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onExportJson}
@@ -177,17 +174,6 @@ export function SettingsView({
           >
             <Download className="h-4 w-4" />
             <span>JSON</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onExportCsv}
-            aria-label="Exportar relatório CSV"
-            title="Exportar CSV"
-            className="min-h-[56px] px-2 btn-secondary flex flex-col items-center justify-center gap-1 text-xs font-display font-bold cursor-pointer"
-          >
-            <FileSpreadsheet className="h-4 w-4" style={{ color: 'var(--cat-mint)' }} />
-            <span>CSV</span>
           </button>
 
           <button
@@ -256,7 +242,7 @@ export function SettingsView({
           {pendingReplaceState && (
             <div className="rounded-[12px] p-3 bg-[#C93B62]/12 border-2 border-[#C93B62]/45 flex items-center justify-between gap-3 min-w-0">
               <p className="text-xs font-bold text-[var(--text-primary)] min-w-0">
-                Substituir favoritos e capturados atuais pelo backup?
+                Substituir suas preferências atuais pelo backup?
               </p>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -355,7 +341,7 @@ export function SettingsView({
         </div>
 
         <p className="text-[11px] text-[var(--text-secondary)] pt-2 divider-dotted">
-          Limpar o cache remove apenas dados baixados da PokéAPI; seus favoritos e capturados permanecem intactos.
+          Limpar o cache remove apenas dados baixados da PokéAPI; suas preferências de aparência permanecem intactas.
         </p>
       </div>
     </section>

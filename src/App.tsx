@@ -31,12 +31,7 @@ import type {
   ToastMessage,
   UserAppState,
 } from './types/pokemon';
-import {
-  APP_VERSION,
-  buildCollectionCsv,
-  formatDisplayName,
-  getLocalDateISO,
-} from './utils/formatters';
+import { APP_VERSION, getLocalDateISO } from './utils/formatters';
 
 const THEME_META_COLORS: Record<AppTheme, string> = {
   light: '#F4EEBC',
@@ -131,41 +126,6 @@ export default function App() {
     return map;
   }, [dexList]);
 
-  const handleToggleFavorite = useCallback(
-    (id: number) => {
-      setAppState((prev) => {
-        const exists = prev.favorites.includes(id);
-        const favorites = exists
-          ? prev.favorites.filter((fid) => fid !== id)
-          : [...prev.favorites, id];
-        const info = dexMap.get(id);
-        const label = info ? formatDisplayName(info.name) : `#${id}`;
-        notify(exists ? `${label} removido dos favoritos.` : `${label} favoritado.`, 'info');
-        return { ...prev, favorites };
-      });
-    },
-    [dexMap, notify]
-  );
-
-  const handleToggleCaptured = useCallback(
-    (id: number) => {
-      setAppState((prev) => {
-        const nextCaptured = { ...prev.captured };
-        const info = dexMap.get(id);
-        const label = info ? formatDisplayName(info.name) : `#${id}`;
-        if (nextCaptured[id]) {
-          delete nextCaptured[id];
-          notify(`${label} desmarcado como capturado.`, 'info');
-        } else {
-          nextCaptured[id] = getLocalDateISO();
-          notify(`${label} registrado como capturado.`, 'success');
-        }
-        return { ...prev, captured: nextCaptured };
-      });
-    },
-    [dexMap, notify]
-  );
-
   const handleExportJson = useCallback(async () => {
     const content = serializeBackupJson(appState);
     const filename = `dexpocket-backup-${getLocalDateISO()}.json`;
@@ -186,27 +146,6 @@ export default function App() {
       notify('Falha ao exportar. Use a opção Texto para copiar o JSON.', 'warning');
     }
   }, [appState, notify]);
-
-  const handleExportCsv = useCallback(async () => {
-    const content = buildCollectionCsv(appState, dexMap);
-    const filename = `dexpocket-relatorio-${getLocalDateISO()}.csv`;
-    const res = await exportFileCrossPlatform({
-      filename,
-      content,
-      mimeType: 'text/csv;charset=utf-8',
-      title: 'Relatório DexPocket CSV',
-    });
-    if (res.ok) {
-      notify(
-        res.method === 'native'
-          ? 'Folha de compartilhamento aberta com o CSV.'
-          : `Relatório ${filename} baixado.`,
-        'success'
-      );
-    } else {
-      notify('Não foi possível exportar o CSV neste ambiente.', 'error');
-    }
-  }, [appState, dexMap, notify]);
 
   const handleImportState = useCallback(
     (incoming: UserAppState, mode: 'merge' | 'replace') => {
@@ -264,9 +203,9 @@ export default function App() {
 
   return (
     <div className="app-root flex flex-col">
-      {/* Sticky Header with seamless mobile safe-top protection (no separate dark block) */}
+      {/* Sticky Header with safe-area top protection (exact native insets in APK, env() in PWA/mobile) */}
       <header
-        className="sticky top-0 z-40 pt-safe-top md:pt-0 border-b-2 backdrop-blur-md shadow-[0_2px_8px_rgba(74,70,52,0.08)]"
+        className="sticky top-0 z-40 pt-safe-top border-b-2 backdrop-blur-md shadow-[0_2px_8px_rgba(74,70,52,0.08)]"
         style={{
           backgroundColor: 'var(--bg-header)',
           borderColor: 'var(--nav-border)',
@@ -279,7 +218,7 @@ export default function App() {
             <img
               src="/icons/icon-192.png"
               alt="DexPocket"
-              className="h-8 w-8 rounded-[10px] object-cover shrink-0 border-2 border-[#B9B28E] shadow-xs"
+              className="h-8 w-8 rounded-[10px] object-cover shrink-0 border-2 border-white/40 shadow-xs"
             />
             <span className="font-display font-extrabold text-lg tracking-tight whitespace-nowrap">
               DexPocket
@@ -324,14 +263,12 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content Area (sections use pt-8 >= 32px clearance below sticky header) */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 pb-28 md:pb-12 min-w-0">
+      {/* Main Content Area with dynamic bottom clearance above fixed nav + safe-area */}
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 pb-main-safe min-w-0">
         {activeTab === 'pokedex' && (
           <PokedexView
             dexList={dexList}
             loadingIndex={loadingIndex}
-            favorites={appState.favorites}
-            captured={appState.captured}
             onSelectPokemon={(id) => {
               setSelectedPokemonId(id);
               setTimeout(() => refreshCacheStats(), 800);
@@ -356,7 +293,6 @@ export default function App() {
             cacheStats={cacheStats}
             onChangeTheme={(theme) => setAppState((prev) => ({ ...prev, theme }))}
             onExportJson={handleExportJson}
-            onExportCsv={handleExportCsv}
             onImportState={handleImportState}
             onOpenJsonTextModal={() => setJsonModalOpen(true)}
             onClearApiCache={handleClearApiCache}
@@ -374,7 +310,7 @@ export default function App() {
           borderColor: 'var(--nav-border)',
         }}
       >
-        <div className="grid grid-cols-4 gap-1 items-center px-2 pt-1.5 min-w-0">
+        <div className="grid grid-cols-4 gap-1 items-center px-2 py-1.5 min-w-0">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -408,7 +344,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] px-4 py-2.5 surface-card text-xs font-bold text-[var(--text-primary)]"
+          className="fixed bottom-[calc(var(--bottom-nav-height)+var(--app-safe-bottom)+1rem)] md:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] px-4 py-2.5 surface-card text-xs font-bold text-[var(--text-primary)]"
         >
           {toast.message}
         </div>
@@ -417,13 +353,9 @@ export default function App() {
       {/* Modals */}
       <PokemonDetailModal
         pokemonId={selectedPokemonId}
-        isFavorite={selectedPokemonId ? appState.favorites.includes(selectedPokemonId) : false}
-        isCaptured={selectedPokemonId ? Boolean(appState.captured[selectedPokemonId]) : false}
         onClose={() => setSelectedPokemonId(null)}
         onSelectPokemon={(id) => setSelectedPokemonId(id)}
         onSelectMove={(name) => setSelectedMoveName(name)}
-        onToggleFavorite={handleToggleFavorite}
-        onToggleCaptured={handleToggleCaptured}
       />
 
       <GameDetailModal
