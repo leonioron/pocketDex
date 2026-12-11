@@ -130,7 +130,7 @@ export function validateBackupJson(rawText: string): {
     const theme =
       candidate.theme === 'dark' || candidate.theme === 'light' || candidate.theme === 'pokedex'
         ? candidate.theme
-        : 'dark';
+        : 'pokedex';
 
     const favorites = Array.isArray(candidate.favorites)
       ? Array.from(

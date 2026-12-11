@@ -4,8 +4,8 @@
   "description": "Pokédex mobile-first offline-first com sprites por geração, jogos principais, mapas de captura, golpes e evoluções.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EFE7A3",
-  "theme_color": "#090D14",
+  "background_color": "#C43741",
+  "theme_color": "#B02430",
   "icons": [
     {
       "src": "/icons/icon-192.png",

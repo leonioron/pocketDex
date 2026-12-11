@@ -51,10 +51,10 @@ export function GamesView({ onSelectGame }: GamesViewProps) {
   return (
     <section className="pt-8 space-y-5 min-w-0">
       <div className="min-w-0">
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--text-primary)] truncate">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--canvas-text)] truncate">
           Jogos Principais
         </h1>
-        <p className="text-xs text-[var(--text-secondary)] mt-1 font-mono-num">
+        <p className="text-xs text-[var(--canvas-text-muted)] mt-1 font-mono-num">
           {MAINLINE_GAMES.length} títulos da série principal · Geração I à IX (1996–2022)
         </p>
       </div>

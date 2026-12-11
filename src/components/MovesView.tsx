@@ -77,10 +77,10 @@ export function MovesView({
   return (
     <section className="pt-8 space-y-5 min-w-0">
       <div className="min-w-0">
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--text-primary)]">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--canvas-text)]">
           Enciclopédia de Golpes
         </h1>
-        <p className="text-xs text-[var(--text-secondary)] mt-1 font-mono-num">
+        <p className="text-xs text-[var(--canvas-text-muted)] mt-1 font-mono-num">
           {movesCatalog.length} golpes disponíveis offline + busca sob demanda
         </p>
       </div>

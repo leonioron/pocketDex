@@ -20,12 +20,12 @@ const STORE_POKEMON = 'pokemon_cache';
 const STORE_MOVES = 'move_cache';
 const STORE_META = 'meta_cache';
 
-const THEME_3DS_MIGRATION_KEY = 'dexpocket_theme_3ds_v1';
+const THEME_DEFAULT_MIGRATION_KEY = 'dexpocket_theme_pokedex3ds_v2';
 
 export function createDefaultState(): UserAppState {
   return {
     version: APP_VERSION,
-    theme: 'light',
+    theme: 'pokedex',
     favorites: [25, 6, 131],
     captured: {
       1: getLocalDateISO(),
@@ -41,13 +41,13 @@ function normalizeLoadedState(raw: Partial<UserAppState>): UserAppState {
   let theme: UserAppState['theme'] =
     raw.theme === 'dark' || raw.theme === 'light' || raw.theme === 'pokedex'
       ? raw.theme
-      : 'light';
+      : 'pokedex';
 
-  // One-time migration so returning users immediately experience the new 3DS cream theme
+  // One-time migration so returning users receive Pokédex 3DS as the new default theme
   try {
-    if (!localStorage.getItem(THEME_3DS_MIGRATION_KEY)) {
-      localStorage.setItem(THEME_3DS_MIGRATION_KEY, '1');
-      theme = 'light';
+    if (!localStorage.getItem(THEME_DEFAULT_MIGRATION_KEY)) {
+      localStorage.setItem(THEME_DEFAULT_MIGRATION_KEY, '1');
+      theme = 'pokedex';
     }
   } catch {
     // Ignore storage access issues

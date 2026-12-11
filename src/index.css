@@ -6,11 +6,13 @@
     --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-    /* 1. 3DS Cream Pastel Canvas & Dotted Texture */
+    /* 1. Creme 3DS (Padrão) */
     --bg-canvas: #efe7a3;
     --canvas-dot: rgba(148, 138, 76, 0.24);
+    --canvas-text: #4a4634;
+    --canvas-text-muted: #6c664c;
 
-    /* Pearlescent Cards & Surfaces */
+    /* Cartões perolados */
     --bg-surface: #faf8f0;
     --card-bg: linear-gradient(180deg, #ffffff 0%, #faf8f0 58%, #eae6d7 100%);
     --card-border: #b9b28e;
@@ -18,30 +20,30 @@
     --card-highlight: rgba(255, 255, 255, 0.94);
     --card-shadow: rgba(74, 70, 52, 0.1);
 
-    /* Inset / Recessed Banners */
+    /* Áreas rebaixadas (inset) */
     --bg-surface-alt: #ddd592;
     --inset-bg: linear-gradient(180deg, #ddd592 0%, #e2da9b 100%);
     --inset-border: #c3ba7b;
     --inset-shadow: rgba(108, 102, 76, 0.16);
 
-    /* Translucent Header & Bottom Nav */
+    /* Cabeçalho & Navegação inferior */
     --bg-header: rgba(244, 238, 188, 0.96);
     --bg-bottom-nav: rgba(244, 238, 188, 0.96);
     --nav-border: #b3ab82;
     --header-text: #4a4634;
     --header-muted: #6c664c;
 
-    /* Dividers & Borders */
+    /* Divisores & Bordas */
     --border-subtle: #b9b28e;
     --border-strong: #9d9672;
     --divider-dotted: #bdb377;
 
-    /* Typography Colors */
+    /* Textos em superfícies */
     --text-primary: #4a4634;
     --text-secondary: #6c664c;
     --text-muted: #7a7357;
 
-    /* Primary Glossy Orange Accent */
+    /* Destaque & Botão Primário Glossy */
     --accent: #ee7800;
     --accent-hover: #d66400;
     --accent-soft: #fff5e6;
@@ -52,23 +54,28 @@
     --btn-primary-base: #a64b00;
     --btn-primary-text: #ffffff;
 
-    /* Secondary Cushion Pearlescent Button */
+    /* Botão Secundário Almofada */
     --btn-secondary-bg: linear-gradient(180deg, #ffffff 0%, #f5f3ea 58%, #ddd9c8 100%);
     --btn-secondary-border: #b7b090;
     --btn-secondary-base: #8f886c;
     --btn-secondary-text: #4a4634;
 
-    /* Active Chip / Selector */
+    /* Chips / Seletores Ativos */
     --chip-active-bg: linear-gradient(180deg, #fff5e6 0%, #ffe1b8 100%);
     --chip-active-border: #d96500;
     --chip-active-text: #9a3412;
 
-    /* Category Icon Tones */
+    /* Ícones de Categorias */
     --cat-blue: #1d78b8;
     --cat-mint: #16805a;
     --cat-coral: #c93b62;
     --cat-orange: #d96500;
     --cat-purple: #7c44b8;
+
+    --nav-icon-pokedex: #c93b62;
+    --nav-icon-games: #7c44b8;
+    --nav-icon-moves: #d96500;
+    --nav-icon-settings: #1d78b8;
 
     --secondary-accent: #1d78b8;
     --secondary-soft: rgba(29, 120, 184, 0.14);
@@ -78,119 +85,130 @@
     --stat-track: #e6dfb1;
   }
 
+  /* 2. Escuro 3DS (Grafite Oliva Quente + Glossy Laranja) */
   [data-theme="dark"] {
     --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-    --bg-canvas: #141923;
-    --canvas-dot: rgba(148, 163, 184, 0.12);
+    --bg-canvas: #1c1b17;
+    --canvas-dot: rgba(214, 204, 154, 0.15);
+    --canvas-text: #f7f3e3;
+    --canvas-text-muted: #c6bea1;
 
-    --bg-surface: #1e2636;
-    --card-bg: linear-gradient(180deg, #242e42 0%, #1d2536 58%, #161d2b 100%);
-    --card-border: #334155;
-    --card-bevel: #0b0f18;
-    --card-highlight: rgba(255, 255, 255, 0.08);
-    --card-shadow: rgba(0, 0, 0, 0.35);
+    --bg-surface: #282620;
+    --card-bg: linear-gradient(180deg, #322f27 0%, #282620 58%, #201e19 100%);
+    --card-border: #4e493b;
+    --card-bevel: #12110d;
+    --card-highlight: rgba(255, 248, 224, 0.11);
+    --card-shadow: rgba(0, 0, 0, 0.34);
 
-    --bg-surface-alt: #131926;
-    --inset-bg: linear-gradient(180deg, #131926 0%, #171e2d 100%);
-    --inset-border: #2c384e;
-    --inset-shadow: rgba(0, 0, 0, 0.3);
+    --bg-surface-alt: #171612;
+    --inset-bg: linear-gradient(180deg, #161511 0%, #1d1b16 100%);
+    --inset-border: #3d392d;
+    --inset-shadow: rgba(0, 0, 0, 0.32);
 
-    --bg-header: rgba(24, 31, 45, 0.96);
-    --bg-bottom-nav: rgba(24, 31, 45, 0.96);
-    --nav-border: #334155;
-    --header-text: #f8fafc;
-    --header-muted: #94a3b8;
+    --bg-header: rgba(34, 32, 26, 0.96);
+    --bg-bottom-nav: rgba(34, 32, 26, 0.96);
+    --nav-border: #4e493b;
+    --header-text: #f7f3e3;
+    --header-muted: #c6bea1;
 
-    --border-subtle: #334155;
-    --border-strong: #475569;
-    --divider-dotted: #475569;
+    --border-subtle: #4e493b;
+    --border-strong: #6a6350;
+    --divider-dotted: #5d5745;
 
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
+    --text-primary: #f7f3e3;
+    --text-secondary: #cdc5a8;
+    --text-muted: #a49c82;
 
-    --accent: #ff8c1a;
+    --accent: #ff9933;
     --accent-hover: #ee7800;
-    --accent-soft: rgba(255, 140, 26, 0.18);
+    --accent-soft: rgba(255, 153, 51, 0.18);
     --accent-contrast: #ffffff;
     --btn-primary-bg: linear-gradient(180deg, #ff9933 0%, #ee7800 58%, #d66400 100%);
     --btn-primary-border: #d66400;
     --btn-primary-top: #ffc988;
-    --btn-primary-base: #8a3d00;
+    --btn-primary-base: #8f3f00;
     --btn-primary-text: #ffffff;
 
-    --btn-secondary-bg: linear-gradient(180deg, #2a364c 0%, #222c3f 58%, #1a2232 100%);
-    --btn-secondary-border: #3c4b66;
-    --btn-secondary-base: #101622;
-    --btn-secondary-text: #f1f5f9;
+    --btn-secondary-bg: linear-gradient(180deg, #3a372e 0%, #2e2c24 58%, #23211b 100%);
+    --btn-secondary-border: #595343;
+    --btn-secondary-base: #14130f;
+    --btn-secondary-text: #f7f3e3;
 
-    --chip-active-bg: linear-gradient(180deg, #432610 0%, #331b0b 100%);
-    --chip-active-border: #ff8c1a;
-    --chip-active-text: #ffd6a6;
+    --chip-active-bg: linear-gradient(180deg, #4b2d12 0%, #371f0a 100%);
+    --chip-active-border: #ff9933;
+    --chip-active-text: #ffe1b8;
 
-    --cat-blue: #38bdf8;
+    --cat-blue: #4ea8de;
     --cat-mint: #34d399;
-    --cat-coral: #fb7185;
-    --cat-orange: #fb923c;
-    --cat-purple: #c084fc;
+    --cat-coral: #f47294;
+    --cat-orange: #ff9933;
+    --cat-purple: #b88cf5;
 
-    --secondary-accent: #38bdf8;
-    --secondary-soft: rgba(56, 189, 248, 0.16);
-    --gold: #fbbf24;
+    --nav-icon-pokedex: #f47294;
+    --nav-icon-games: #b88cf5;
+    --nav-icon-moves: #ff9933;
+    --nav-icon-settings: #4ea8de;
+
+    --secondary-accent: #4ea8de;
+    --secondary-soft: rgba(78, 168, 222, 0.16);
+    --gold: #ffb84d;
     --success: #34d399;
-    --danger: #fb7185;
-    --stat-track: #0f172a;
+    --danger: #f47294;
+    --stat-track: #14130f;
   }
 
+  /* 3. Pokédex 3DS (Vermelho Retrô Pontilhado + Cartões Perolados) */
   [data-theme="pokedex"] {
     --app-safe-top: max(32px, env(safe-area-inset-top, 0px));
     --app-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-    --bg-canvas: #8c121e;
-    --canvas-dot: rgba(255, 224, 224, 0.15);
+    --bg-canvas: #c43741;
+    --canvas-dot: rgba(255, 240, 224, 0.22);
+    --canvas-text: #fff9f7;
+    --canvas-text-muted: #ffe0e2;
 
-    --bg-surface: #fff9f5;
-    --card-bg: linear-gradient(180deg, #ffffff 0%, #fdf6f2 58%, #f1e3dc 100%);
-    --card-border: #c59b95;
-    --card-bevel: #70101a;
-    --card-highlight: rgba(255, 255, 255, 0.92);
-    --card-shadow: rgba(55, 6, 12, 0.25);
+    --bg-surface: #fdf8f5;
+    --card-bg: linear-gradient(180deg, #ffffff 0%, #fdf8f5 58%, #efe2dc 100%);
+    --card-border: #9f3e44;
+    --card-bevel: #7d1e25;
+    --card-highlight: rgba(255, 255, 255, 0.94);
+    --card-shadow: rgba(84, 14, 20, 0.2);
 
-    --bg-surface-alt: #f3e4dd;
-    --inset-bg: linear-gradient(180deg, #f3e4dd 0%, #f8ece6 100%);
-    --inset-border: #d5b4a9;
-    --inset-shadow: rgba(112, 16, 26, 0.12);
+    --bg-surface-alt: #f3dfd8;
+    --inset-bg: linear-gradient(180deg, #f1dcd4 0%, #f7e6df 100%);
+    --inset-border: #d4a69f;
+    --inset-shadow: rgba(125, 30, 37, 0.12);
 
-    --bg-header: rgba(114, 13, 23, 0.96);
-    --bg-bottom-nav: rgba(114, 13, 23, 0.96);
-    --nav-border: #550910;
-    --header-text: #fff8f8;
-    --header-muted: #ffd2d6;
+    --bg-header: rgba(176, 36, 48, 0.96);
+    --bg-bottom-nav: rgba(176, 36, 48, 0.96);
+    --nav-border: #7d1821;
+    --header-text: #fff9f7;
+    --header-muted: #ffd8db;
 
-    --border-subtle: #c59b95;
-    --border-strong: #9f7069;
-    --divider-dotted: #c99d96;
+    --border-subtle: #c89b96;
+    --border-strong: #9f6a64;
+    --divider-dotted: #cfa09a;
 
-    --text-primary: #44181c;
-    --text-secondary: #6e353a;
-    --text-muted: #8a5156;
+    --text-primary: #4a1c20;
+    --text-secondary: #75393e;
+    --text-muted: #8f5358;
 
     --accent: #ee7800;
     --accent-hover: #d66400;
-    --accent-soft: #fff2e0;
+    --accent-soft: #fff5e6;
     --accent-contrast: #ffffff;
     --btn-primary-bg: linear-gradient(180deg, #ff9933 0%, #ee7800 58%, #d66400 100%);
     --btn-primary-border: #d66400;
     --btn-primary-top: #ffc988;
-    --btn-primary-base: #a64b00;
+    --btn-primary-base: #9c4400;
     --btn-primary-text: #ffffff;
 
-    --btn-secondary-bg: linear-gradient(180deg, #ffffff 0%, #f9f0ec 58%, #e5d2ca 100%);
-    --btn-secondary-border: #c59b95;
-    --btn-secondary-base: #966862;
-    --btn-secondary-text: #44181c;
+    --btn-secondary-bg: linear-gradient(180deg, #ffffff 0%, #faf2ee 58%, #e6d3cb 100%);
+    --btn-secondary-border: #c79a94;
+    --btn-secondary-base: #93615b;
+    --btn-secondary-text: #4a1c20;
 
     --chip-active-bg: linear-gradient(180deg, #fff5e6 0%, #ffe1b8 100%);
     --chip-active-border: #d96500;
@@ -202,12 +220,18 @@
     --cat-orange: #d96500;
     --cat-purple: #7c44b8;
 
+    /* High-contrast luminous icons over crimson header/bottom nav */
+    --nav-icon-pokedex: #ffe58f;
+    --nav-icon-games: #e9d5ff;
+    --nav-icon-moves: #ffd6a5;
+    --nav-icon-settings: #bae6fd;
+
     --secondary-accent: #1d78b8;
     --secondary-soft: rgba(29, 120, 184, 0.14);
     --gold: #d96500;
     --success: #16805a;
     --danger: #c93b62;
-    --stat-track: #ebd8d0;
+    --stat-track: #ebd6ce;
   }
 
   html,
@@ -276,6 +300,9 @@
     0 3px 0 var(--card-bevel),
     0 5px 10px var(--card-shadow),
     inset 0 2px 0 var(--card-highlight);
+  color: var(--text-primary);
+  --canvas-text: var(--text-primary);
+  --canvas-text-muted: var(--text-secondary);
 }
 
 /* Recessed / Inset Banner & Input Surface (12px radius) */
@@ -314,12 +341,16 @@
   border-bottom: 4px solid var(--btn-secondary-base);
   border-radius: 14px;
   color: var(--btn-secondary-text);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
   transition: transform 90ms ease, border-bottom-width 90ms ease, filter 120ms ease;
 }
 
+[data-theme="dark"] .btn-secondary {
+  box-shadow: inset 0 1.5px 0 rgba(255, 248, 224, 0.12);
+}
+
 .btn-secondary:hover:not(:disabled) {
-  filter: brightness(1.02);
+  filter: brightness(1.03);
 }
 
 .btn-secondary:active:not(:disabled) {
@@ -334,6 +365,10 @@
   border-radius: 12px;
   color: var(--chip-active-text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="dark"] .chip-active {
+  box-shadow: inset 0 1px 0 rgba(255, 200, 140, 0.18);
 }
 
 /* 3DS System Screen Dotted Divider */

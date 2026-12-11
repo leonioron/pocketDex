@@ -23,6 +23,7 @@ import {
 } from './services/storage';
 import type {
   AppTab,
+  AppTheme,
   CacheStats,
   MainlineGame,
   MoveEntry,
@@ -36,6 +37,12 @@ import {
   formatDisplayName,
   getLocalDateISO,
 } from './utils/formatters';
+
+const THEME_META_COLORS: Record<AppTheme, string> = {
+  light: '#F4EEBC',
+  dark: '#22201A',
+  pokedex: '#B02430',
+};
 
 export default function App() {
   const [appState, setAppState] = useState<UserAppState>(() => createDefaultState());
@@ -101,12 +108,12 @@ export default function App() {
     };
   }, [refreshCacheStats]);
 
-  // Apply theme to document & keep dark #090D14 Android status bar protection color
+  // Apply theme to document & match meta theme-color with active header
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', appState.theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', '#090D14');
+      metaTheme.setAttribute('content', THEME_META_COLORS[appState.theme]);
     }
   }, [appState.theme]);
 
@@ -241,10 +248,10 @@ export default function App() {
     icon: typeof BookOpen;
     iconColor: string;
   }[] = [
-    { id: 'pokedex', label: 'Pokédex', icon: BookOpen, iconColor: 'var(--cat-coral)' },
-    { id: 'games', label: 'Jogos', icon: Gamepad2, iconColor: 'var(--cat-purple)' },
-    { id: 'moves', label: 'Golpes', icon: Swords, iconColor: 'var(--cat-orange)' },
-    { id: 'settings', label: 'Ajustes', icon: Settings, iconColor: 'var(--cat-blue)' },
+    { id: 'pokedex', label: 'Pokédex', icon: BookOpen, iconColor: 'var(--nav-icon-pokedex)' },
+    { id: 'games', label: 'Jogos', icon: Gamepad2, iconColor: 'var(--nav-icon-games)' },
+    { id: 'moves', label: 'Golpes', icon: Swords, iconColor: 'var(--nav-icon-moves)' },
+    { id: 'settings', label: 'Ajustes', icon: Settings, iconColor: 'var(--nav-icon-settings)' },
   ];
 
   const handleSwitchTab = (tab: AppTab) => {
@@ -257,16 +264,9 @@ export default function App() {
 
   return (
     <div className="app-root flex flex-col">
-      {/* Fixed Safe-Top Protection Band (>= 32px for Android status bar) */}
-      <div
-        className="fixed top-0 left-0 right-0 z-50 h-safe-top bg-[#090D14]"
-        aria-hidden="true"
-      />
-      <div className="h-safe-top shrink-0" aria-hidden="true" />
-
-      {/* Sticky Translucent Cream Header positioned below safe-top band */}
+      {/* Sticky Header with seamless mobile safe-top protection (no separate dark block) */}
       <header
-        className="sticky top-safe-top z-40 border-b-2 backdrop-blur-md shadow-[0_2px_8px_rgba(74,70,52,0.08)]"
+        className="sticky top-0 z-40 pt-safe-top md:pt-0 border-b-2 backdrop-blur-md shadow-[0_2px_8px_rgba(74,70,52,0.08)]"
         style={{
           backgroundColor: 'var(--bg-header)',
           borderColor: 'var(--nav-border)',

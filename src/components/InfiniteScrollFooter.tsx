@@ -61,7 +61,7 @@ export function InfiniteScrollFooter({
           )}
         </div>
       ) : (
-        <p className="text-center text-[11px] font-mono-num font-semibold text-[var(--text-secondary)] py-1.5">
+        <p className="text-center text-[11px] font-mono-num font-semibold text-[var(--canvas-text-muted)] py-1.5">
           Exibindo todos os {totalCount} registros
         </p>
       )}

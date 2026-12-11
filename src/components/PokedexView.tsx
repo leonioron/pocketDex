@@ -126,10 +126,10 @@ export function PokedexView({
       {/* Compact Header Summary + Tactile Mode & Filter Buttons */}
       <div className="flex items-end justify-between gap-3 min-w-0">
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--text-primary)] truncate">
+          <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--canvas-text)] truncate">
             Pokédex
           </h1>
-          <p className="text-xs text-[var(--text-secondary)] mt-1 font-mono-num">
+          <p className="text-xs text-[var(--canvas-text-muted)] mt-1 font-mono-num">
             {dexList.length} espécies · {Object.keys(captured).length} capturados · {favorites.length} fav
           </p>
         </div>

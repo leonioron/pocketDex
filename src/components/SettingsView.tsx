@@ -75,6 +75,14 @@ export function SettingsView({
     swatch: string[];
   }[] = [
     {
+      id: 'pokedex',
+      label: 'Pokédex 3DS',
+      desc: 'Padrão • Vermelho retrô',
+      icon: Palette,
+      iconColor: 'var(--cat-coral)',
+      swatch: ['#C43741', '#FDF8F5', '#EE7800'],
+    },
+    {
       id: 'light',
       label: 'Creme 3DS',
       desc: 'Pastel perolado #EFE7A3',
@@ -84,29 +92,21 @@ export function SettingsView({
     },
     {
       id: 'dark',
-      label: 'Escuro',
-      desc: 'Noturno suave #141923',
+      label: 'Escuro 3DS',
+      desc: 'Grafite oliva #1C1B17',
       icon: Moon,
       iconColor: 'var(--cat-blue)',
-      swatch: ['#141923', '#1E2636', '#FF8C1A'],
-    },
-    {
-      id: 'pokedex',
-      label: 'Pokédex Clássico',
-      desc: 'Vermelho portátil retrô',
-      icon: Palette,
-      iconColor: 'var(--cat-coral)',
-      swatch: ['#8C121E', '#FFF9F5', '#EE7800'],
+      swatch: ['#1C1B17', '#282620', '#FF9933'],
     },
   ];
 
   return (
     <section className="pt-8 space-y-6 min-w-0">
       <div className="min-w-0">
-        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--text-primary)]">
+        <h1 className="text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[var(--canvas-text)]">
           Ajustes &amp; Dados
         </h1>
-        <p className="text-xs text-[var(--text-secondary)] mt-1">
+        <p className="text-xs text-[var(--canvas-text-muted)] mt-1">
           Temas, backup offline JSON/CSV e cache local do DexPocket v{APP_VERSION}
         </p>
       </div>
