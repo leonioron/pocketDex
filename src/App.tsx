@@ -21,9 +21,9 @@ import {
   saveUserState,
   serializeBackupJson,
 } from './services/storage';
+import { syncSystemBarsTheme } from './services/systemBars';
 import type {
   AppTab,
-  AppTheme,
   CacheStats,
   MainlineGame,
   MoveEntry,
@@ -32,12 +32,6 @@ import type {
   UserAppState,
 } from './types/pokemon';
 import { APP_VERSION, getLocalDateISO } from './utils/formatters';
-
-const THEME_META_COLORS: Record<AppTheme, string> = {
-  light: '#F4EEBC',
-  dark: '#22201A',
-  pokedex: '#B02430',
-};
 
 export default function App() {
   const [appState, setAppState] = useState<UserAppState>(() => createDefaultState());
@@ -103,13 +97,10 @@ export default function App() {
     };
   }, [refreshCacheStats]);
 
-  // Apply theme to document & match meta theme-color with active header
+  // Apply theme to document & sync Web meta theme-color + native Android system bars
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', appState.theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', THEME_META_COLORS[appState.theme]);
-    }
+    syncSystemBarsTheme(appState.theme);
   }, [appState.theme]);
 
   // Persist user state on every change after initial hydration

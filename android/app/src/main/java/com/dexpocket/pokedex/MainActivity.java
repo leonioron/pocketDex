@@ -1,33 +1,45 @@
 package com.dexpocket.pokedex;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
-    private static final int APP_BAR_COLOR = Color.parseColor("#B02430");
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SystemBarsPlugin.class);
         super.onCreate(savedInstanceState);
 
-        WindowInsetsControllerCompat insetsController =
-            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        if (insetsController != null) {
-            // Tema padrão Pokédex 3DS (#B02430): ícones claros nas barras do sistema
-            insetsController.setAppearanceLightStatusBars(false);
-            insetsController.setAppearanceLightNavigationBars(false);
+        SharedPreferences prefs = getSharedPreferences(
+            SystemBarsPlugin.PREFS_NAME,
+            Context.MODE_PRIVATE
+        );
+        String savedColorHex = prefs.getString(
+            SystemBarsPlugin.KEY_COLOR,
+            SystemBarsPlugin.DEFAULT_BAR_COLOR
+        );
+        boolean savedLightAppearance = prefs.getBoolean(
+            SystemBarsPlugin.KEY_LIGHT_APPEARANCE,
+            false
+        );
+
+        int initialColor;
+        try {
+            initialColor = Color.parseColor(savedColorHex);
+        } catch (IllegalArgumentException ex) {
+            initialColor = Color.parseColor(SystemBarsPlugin.DEFAULT_BAR_COLOR);
         }
+
+        SystemBarsPlugin.applySystemBarsStyle(this, initialColor, savedLightAppearance);
 
         View contentView = findViewById(android.R.id.content);
         if (contentView != null) {
-            contentView.setBackgroundColor(APP_BAR_COLOR);
             ViewCompat.setOnApplyWindowInsetsListener(contentView, (view, windowInsets) -> {
                 Insets insets = windowInsets.getInsets(
                     WindowInsetsCompat.Type.systemBars()

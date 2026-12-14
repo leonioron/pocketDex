@@ -247,7 +247,7 @@ export function PokemonDetailModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-full sm:max-w-xl min-w-0 max-h-full flex flex-col rounded-t-[18px] sm:rounded-[18px] surface-card overflow-hidden"
+        className="w-full max-w-full sm:max-w-xl min-w-0 h-full max-h-full flex flex-col rounded-t-[18px] sm:rounded-[18px] surface-card overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Scrollable Full Detail Sheet (Screenshot-faithful Rounded Colored Hero + Dark Stats Body) */}
